@@ -13,12 +13,14 @@
       .screen .stage { --u: min(1cqw, 1.7cqh); height: 100%; min-height: 0; }
       .screen .stage footer { padding: 6px 12px 10px; font-size: 13px; }
       .screen .main { min-height: 44px; }
+      .hint { color: #fff; font-size: 15px; margin-top: 10px; }
       .handset { height: 620px; border: 8px solid #05072a; border-radius: 34px; overflow: auto; }
       .handset .phone h1 { font-size: 24px; }
       .handset .phone.rank h1 { font-size: 52px; }
       @media (max-width: 860px) {
         .demo { grid-template-columns: minmax(0, 1fr); padding: 12px; }
-        .handset { width: min(100%, 380px); margin: auto; }
+        .hint { color: #fff; font-size: 15px; margin-top: 10px; }
+      .handset { width: min(100%, 380px); margin: auto; }
         .screen { container-type: inline-size; aspect-ratio: auto; }
         .screen .stage { --u: 1.5cqw; height: auto; min-height: 480px; }
         .screen .stage main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; padding: 14px 14px 0; }
@@ -30,7 +32,8 @@
   </head>
   <body>
     <div class="demo">
-      <div class="screen"><div id="stage" class="stage"></div></div>
+      <div><div class="screen"><div id="stage" class="stage"></div></div>
+        <p class="hint">Demo: Mitspieler und Ergebnisse sind erfunden, der QR-Code ist nur ein Beispiel.</p></div>
       <div class="handset"><div id="phone" class="phone"></div></div>
     </div>
     <script type="module">
@@ -43,7 +46,6 @@
       mountHost(document.getElementById("stage"), {
         connect: async () => hub("host"),
         joinUrl: (code) => `https://beneuroblitz.github.io/amazing-work/live/?r=${code}`,
-        note: "Demo: Mitspieler und Ergebnisse sind erfunden, der QR-Code ist nur ein Beispiel.",
         keys: false,
       });
       mountPlayer(document.getElementById("phone"), { connect: async () => hub("me"), code: "DEMO", lang: "de" });

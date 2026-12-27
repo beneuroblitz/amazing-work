@@ -1,6 +1,6 @@
 import { COUNTDOWN_S, NAME_MAX, ROUNDS, cleanCode, cleanName, points } from "./core.js";
 import { LANGS, browserLang, formatNumber, translator } from "./i18n.js";
-import { createBoard, createRun } from "./board.js";
+import { brand, bulbIcon, createBoard, createRun } from "./board.js";
 import { h } from "./dom.js";
 
 // Handy-Ansicht. connect() liefert einen Speicher aus store.js.
@@ -57,7 +57,7 @@ export function mountPlayer(root, { connect, code = "", name = "", lang = browse
           joinScreen();
         },
       }, l.toUpperCase())));
-    show("join", h("h1", {}, "Amazing Maze Live"), form, langs);
+    show("join", h("header", {}, bulbIcon(), h("div", {}, h("h1", {}, "Amazing Maze Live"), h("p", {}, t("motto")))), form, langs, brand());
   }
 
   async function enter() {
@@ -106,7 +106,7 @@ export function mountPlayer(root, { connect, code = "", name = "", lang = browse
 
   function info(cls, big, ...rest) {
     screen = cls;
-    show(`info ${cls}`, h("h1", {}, big), rest.map((line) => h("p", {}, line)));
+    show(`info ${cls}`, bulbIcon(), h("h1", {}, big), rest.map((line) => h("p", {}, line)), brand());
   }
 
   function roundLabel(r) {
@@ -193,6 +193,7 @@ export function mountPlayer(root, { connect, code = "", name = "", lang = browse
     root.classList.add(done ? "won" : "lost");
     root.querySelector(".timer").classList.add("off");
     board.showPath(path, false);
+    if (done) requestAnimationFrame(() => board.light(path[path.length - 1], 1));
     head.textContent = done ? t("goal") : t("timeUp");
     const detail = done
       ? `${t("sec", { n: formatNumber(result.t, lang, 1) })}, ${t("errors", { n: result.e })}`
@@ -212,7 +213,7 @@ export function mountPlayer(root, { connect, code = "", name = "", lang = browse
       h("h1", {}, t("rank", { n: mine[0] })),
       h("p", {}, t("of", { n: Object.keys(room.ranks).length })),
       h("strong", {}, t("pts", { n: formatNumber(mine[1], lang) })),
-      h("p", {}, final ? t("ended") : t("lookUp")));
+      final ? [h("p", {}, t("keep")), h("p", {}, t("ended"))] : h("p", {}, t("lookUp")), brand());
   }
 
   document.addEventListener("keydown", onKey);

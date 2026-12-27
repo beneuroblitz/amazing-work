@@ -1,5 +1,5 @@
 @font-face { font-family: Outfit; src: url(vendor/outfit.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { color-scheme: only light; --mint: #a6dbc1; --pale: #e9f9f1; --navy: #1d2478; --night: #0d1147; --cell: #2b3394; --hot: #ff6b5e; }
+:root { color-scheme: only light; --mint: #a6dbc1; --pale: #e9f9f1; --navy: #1d2478; --night: #0d1147; --cell: #2b3394; --hot: #ff6b5e; --light: #ffe27a; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; margin: 0; }
 body { background: var(--mint); color: var(--navy); font: 500 17px/1.45 Outfit, "Open Sans", system-ui, sans-serif; }
@@ -27,7 +27,27 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--navy); outl
 .joint { fill: var(--night); }
 .start, .token { fill: #fff; }
 .token { stroke: var(--mint); stroke-width: 10; }
-.goal { fill: var(--hot); stroke: #fff; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.cell.lit { fill: var(--light); transition: fill .35s; }
+.won .path { stroke: var(--navy); }
+.won .start { fill: var(--navy); }
+
+/* Glühbirne mit Blitz */
+.bulb .glass { fill: var(--night); stroke: #fff; stroke-width: 5; stroke-linejoin: round; transition: fill .3s; }
+.bulb .bolt { fill: #fff; }
+.bulb .base { stroke: #fff; stroke-width: 5; stroke-linecap: round; }
+.bulb .rays { stroke: var(--light); stroke-width: 6; stroke-linecap: round; opacity: 0; transition: opacity .3s; }
+.bulb.on .glass { fill: var(--light); }
+.bulb.on .bolt { fill: var(--navy); }
+.bulb.on .rays { opacity: 1; }
+.won .bulb .glass, .won .bulb .base, .won .bulb .rays { stroke: var(--navy); }
+.won .bulb .glass { fill: #fff; }
+.stage.dark .bulb.on .glass { fill: #fff; }
+.stage.dark .bulb.on .glass, .stage.dark .bulb.on .base, .stage.dark .bulb.on .rays { stroke: var(--navy); }
+.bulb-icon { width: 96px; height: 92px; flex: none; }
+.bulb-icon .glass, .bulb-icon .base { stroke: var(--navy); }
+.bulb-icon .rays { stroke: #fff; }
+.brand { display: inline-flex; align-items: center; gap: .3em; font-weight: 700; }
+.brand svg { height: 1.25em; fill: var(--navy); }
 
 /* Handy */
 .phone { min-height: 100%; display: flex; flex-direction: column; gap: 18px; background: var(--mint); color: var(--navy);
@@ -40,7 +60,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--navy); outl
 .small { font-size: 15px; }
 .msg { font-weight: 700; min-height: 1.5em; color: #9c1c12; }
 .phone.join { justify-content: center; align-items: center; }
-.phone.join h1 { width: 100%; max-width: 420px; }
+.phone header { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 420px; }
+.phone header h1 { font-size: 30px; }
+.phone.rank .brand svg { fill: var(--mint); }
 .langs { display: inline-flex; gap: 4px; }
 .langs button { min-width: 44px; min-height: 44px; border-radius: 10px; font-weight: 600; }
 .langs [aria-pressed=true] { background: rgba(29, 36, 120, .14); }
@@ -51,6 +73,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--navy); outl
 .phone.rank strong { font-size: 30px; }
 .phone.game { background: var(--navy); color: #fff; align-items: center; justify-content: center; gap: 14px; transition: background .4s; }
 .phone.game.dark { background: var(--night); }
+.phone.game.won { background: var(--mint); color: var(--navy); transition-duration: .9s; }
+.phone.won .foot strong { color: var(--navy); }
 .phone.game h1 { font-size: 27px; text-align: center; min-height: 2.16em; display: grid; place-items: center; }
 .phone .field { width: min(100%, 560px); aspect-ratio: 1; }
 .timer { width: min(100%, 560px); height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .18); overflow: hidden; }
@@ -73,12 +97,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--navy); outl
 .lost { font-weight: 700; }
 .stage.message main { display: grid; grid-template-columns: 1fr; place-items: center; text-align: center; }
 .stage.message h1 { max-width: 22em; font-size: calc(var(--u) * 3.6); }
+.crowd header { display: flex; align-items: center; gap: calc(var(--u) * 1.5); font-size: calc(var(--u) * 2.6); font-weight: 600; }
+.stage .bulb-icon { width: calc(var(--u) * 9); height: auto; }
+.stage.round .brand svg { fill: var(--mint); }
 .invite { align-items: center; text-align: center; }
 .qr { width: calc(var(--u) * 32); aspect-ratio: 1; background: #fff; border-radius: calc(var(--u) * 1.6); overflow: hidden; }
 .qr svg { display: block; width: 100%; height: 100%; }
 .invite p { overflow-wrap: anywhere; }
 .code { font-size: calc(var(--u) * 6); font-weight: 800; letter-spacing: .16em; line-height: 1; margin-right: -.16em; }
-.names { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .8); align-content: flex-start; max-height: calc(var(--u) * 26); overflow: hidden; }
+.names { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .8); align-content: flex-start; max-height: calc(var(--u) * 18); overflow: hidden; }
 .names li, .names button { border-radius: 99px; }
 .names li { background: var(--pale); }
 .names button { padding: calc(var(--u) * .5) calc(var(--u) * 1.4); font-weight: 600; }

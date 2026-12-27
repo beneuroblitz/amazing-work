@@ -3,9 +3,36 @@ import { isNeighbour } from "./core.js";
 const NS = "http://www.w3.org/2000/svg";
 const U = 100;
 
+const BULB = "M-11 20C-11 9 -26 3 -26 -14A26 26 0 0 1 26 -14C26 3 11 9 11 20Z";
+const BOLT = "M5 -31L-13 -9H-2L-6 9L13 -15H2Z";
+
 function svg(tag, attrs = {}) {
   const node = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+}
+
+// Die Glühbirne mit Blitz: Ziel im Spielfeld und Zeichen des Spiels.
+function bulb(lit) {
+  const g = svg("g", { class: `bulb${lit ? " on" : ""}` });
+  const rays = svg("g", { class: "rays" });
+  for (const deg of [-90, -45, 0, 45, 90]) rays.append(svg("path", { d: "M0 -48V-56", transform: `translate(0 5) rotate(${deg} 0 -19)` }));
+  g.append(rays, svg("path", { d: BULB, class: "glass" }), svg("path", { d: BOLT, class: "bolt" }), svg("path", { d: "M-10 27H10M-6 35H6", class: "base" }));
+  return g;
+}
+
+export function bulbIcon() {
+  const root = svg("svg", { viewBox: "-52 -58 104 100", class: "bulb-icon", "aria-hidden": "true" });
+  root.append(bulb(true));
+  return root;
+}
+
+export function brand() {
+  const node = document.createElement("p");
+  node.className = "brand";
+  const icon = svg("svg", { viewBox: "-15 -33 30 44", "aria-hidden": "true" });
+  icon.append(svg("path", { d: BOLT }));
+  node.append(icon, "Neuroblitz");
   return node;
 }
 
@@ -28,14 +55,16 @@ export function createBoard(n, { onStep, label = "" } = {}) {
     const [cx, cy] = centre(cell);
     marks.append(svg("circle", { cx, cy, r, class: cls }));
   }
-  function goal(cell) {
+  function goal(cell, lit) {
     const [x, y] = centre(cell);
-    marks.append(svg("path", { d: `M${x - 14} ${y + 28}V${y - 28}L${x + 24} ${y - 13}L${x - 14} ${y + 2}`, class: "goal" }));
+    const node = svg("g", { transform: `translate(${x} ${y + 4}) scale(.92)` });
+    node.append(bulb(lit));
+    marks.append(node);
   }
   function clear() {
     lines.replaceChildren();
     marks.replaceChildren();
-    cells.forEach((c) => c.setAttribute("class", "cell"));
+    cells.forEach((c) => { c.classList.remove("wrong"); });
   }
 
   const board = {
@@ -46,7 +75,7 @@ export function createBoard(n, { onStep, label = "" } = {}) {
       clear();
       lines.append(svg("polyline", { points: pts(path), class: `path${animate ? " draw" : ""}`, pathLength: 1 }));
       dot(path[0], "start", 22);
-      goal(path[path.length - 1]);
+      goal(path[path.length - 1], true);
     },
     // Weg in Dreierstücken für den Merktrick.
     showPieces(path) {
@@ -56,20 +85,31 @@ export function createBoard(n, { onStep, label = "" } = {}) {
       }
       for (let i = 3; i < path.length - 1; i += 3) dot(path[i], "joint", 13);
       dot(path[0], "start", 22);
-      goal(path[path.length - 1]);
+      goal(path[path.length - 1], true);
+    },
+    // Licht breitet sich von der Glühbirne aus. share: Anteil heller Felder, 0 bis 1.
+    light(from, share) {
+      const far = (c) => Math.hypot((c % n) - (from % n), Math.floor(c / n) - Math.floor(from / n));
+      const order = cells.map((_c, i) => i).sort((a, b) => far(a) - far(b));
+      const count = share > 0 ? Math.max(1, Math.round(share * order.length)) : 0;
+      order.forEach((c, i) => {
+        cells[c].style.transitionDelay = `${Math.round(far(c) * 90)}ms`;
+        cells[c].classList.toggle("lit", i < count);
+      });
+      marks.querySelector(".bulb")?.classList.toggle("on", count > 0);
     },
     // Dunkel: nur Start, Ziel und der bisher gefundene Weg.
     showTrail(path, p) {
       clear();
       if (p > 0) lines.append(svg("polyline", { points: pts(path.slice(0, p + 1)), class: "path" }));
-      if (p < path.length - 1) goal(path[path.length - 1]);
+      goal(path[path.length - 1], false);
       dot(path[p], "token", 26);
     },
     flashWrong(cell) {
       const rect = cells[cell];
-      rect.setAttribute("class", "cell");
+      rect.classList.remove("wrong");
       void rect.getBBox();
-      rect.setAttribute("class", "cell wrong");
+      rect.classList.add("wrong");
     },
   };
 

@@ -1,6 +1,6 @@
 # Amazing Maze Live
 
-Gedächtnisspiel für Auftritte. Das Publikum scannt einen QR-Code, merkt sich einen leuchtenden Weg und fährt ihn im Dunkeln auf dem Handy nach. Die Leinwand zeigt Uhr, Zieleinläufe und Rangliste.
+Gedächtnisspiel für Auftritte. Das Publikum scannt einen QR-Code, merkt sich den Weg zu einer Glühbirne und fährt ihn im Dunkeln auf dem Handy nach. Wer ankommt, macht Licht: Auf der Leinwand wird das Feld mit jedem Zieleinlauf heller. Sie zeigt außerdem Uhr, Zieleinläufe und Rangliste.
 
 | Seite | Wofür |
 | --- | --- |

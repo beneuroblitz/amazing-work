@@ -2,14 +2,14 @@ import {
   COUNTDOWN_S, GRACE_S, ROUNDS, cleanResult, compareTrick, makePath, nextStep, ranking, roundStats,
 } from "./core.js";
 import { LANGS, formatNumber, translator } from "./i18n.js";
-import { createBoard } from "./board.js";
+import { brand, bulbIcon, createBoard } from "./board.js";
 import { h } from "./dom.js";
 import qrcode from "./vendor/qrcode.js";
 
 const TOP = 8;
 
 // Leinwand-Ansicht. joinUrl(code) ist die Adresse hinter dem QR-Code.
-export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, note = "", keys = true }) {
+export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, keys = true }) {
   let t = translator(lang);
   let store = null;
   let code = "";
@@ -35,8 +35,7 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, no
       h("button", { type: "button", class: "quiet", onclick: toggleFull }, t("full"));
     root.replaceChildren(
       h("main", {}, body),
-      h("footer", {}, langs, full, note && h("span", { class: "note" }, note),
-        h("span", { class: "lost", role: "status", hidden: true }, t("lost")),
+      h("footer", {}, brand(), langs, full, h("span", { class: "lost", role: "status", hidden: true }, t("lost")),
         h("span", { class: "actions" }, actions)));
   }
 
@@ -170,7 +169,7 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, no
       h("section", { class: "invite" }, image,
         h("p", {}, t("orOpen", { url: url.replace(/^https?:\/\//, "").replace(/\?.*$/, "") })),
         h("p", { class: "code" }, code)),
-      h("section", { class: "crowd" }, h("h1", {}, t("scan")), count, list),
+      h("section", { class: "crowd" }, h("header", {}, bulbIcon(), h("p", {}, t("motto"))), h("h1", {}, t("scan")), count, list),
     ], [button]);
     live.update();
   }
@@ -206,6 +205,7 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, no
           .map((p) => ({ name: p.name, ...cleanResult(r, p.results?.[r]) }))
           .filter((x) => x.done)
           .sort((a, b) => a.t - b.t);
+        if (playing) board.light(path[path.length - 1], all.length ? inGoal.length / all.length : 0);
         goal.textContent = playing || inGoal.length ? t("inGoal", { a: inGoal.length, b: all.length }) : "";
         list.replaceChildren(...inGoal.slice(0, 12).map((x) =>
           h("li", {}, h("span", {}, String(x.name)), " ", h("b", {}, t("sec", { n: formatNumber(x.t, lang, 1) })))));
