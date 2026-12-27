@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Amazing Maze täglich Demo</title>
+    <meta name="claude:search" content="Playable demo of a daily memory maze. The player memorises a path to a light bulb on a grid and traces it in the dark. Buttons switch between the seven weekdays, from easy on Monday to very hard on Sunday. Mint, navy and warm yellow look. A daily brain teaser with streak and shareable result." />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body { background: #0d1147; height: auto; }
+      .days { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 16px 16px 8px; color: #fff; }
+      .days button { min-width: 44px; min-height: 44px; border-radius: 10px; font-weight: 700; background: #2b3394; }
+      .days button[aria-pressed="true"] { background: #a6dbc1; color: #1d2478; }
+      .days button:focus-visible { outline-color: #fff; }
+      .hint { color: #fff; text-align: center; font-size: 15px; padding: 0 16px 14px; }
+      .handset { width: min(100% - 24px, 420px); min-height: 740px; margin: 0 auto 24px; border: 8px solid #05072a; border-radius: 34px; overflow: hidden; display: grid; }
+    </style>
+  </head>
+  <body>
+    <nav class="days" id="days" aria-label="Wochentag"></nav>
+    <p class="hint">Nur in der Demo: Wochentag wählen. Die drei Tage davor gelten als gespielt, damit du die Serie siehst.</p>
+    <div class="handset"><div id="app" class="phone"></div></div>
+    <script type="module">
+      import { mountDaily } from "./daily.js";
+      import { DAILY } from "./daily-i18n.js";
+      import { addDays, dayKey, weekOf } from "./daily-core.js";
+
+      const nav = document.getElementById("days");
+      const today = dayKey();
+      let stop = null;
+      function open(key) {
+        stop?.();
+        const done = Object.fromEntries([1, 2, 3].map((i) => [addDays(key, -i), { ms: 15000, e: 0, looks: 0, misses: [] }]));
+        stop = mountDaily(document.getElementById("app"), {
+          lang: "de", today: () => key, store: { load: () => ({ done }), save: () => {} },
+        });
+        [...nav.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.key === key)));
+      }
+      // Ab Nr. 1: liegt diese Woche davor, die nächste zeigen.
+      const start = today < "2026-12-28" ? "2026-12-28" : today;
+      weekOf(start).forEach((key, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.key = key;
+        button.textContent = DAILY.de.short[i];
+        button.addEventListener("click", () => open(key));
+        nav.append(button);
+      });
+      open(start);
+    </script>
+  </body>
+</html>

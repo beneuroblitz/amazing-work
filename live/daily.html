@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#a6dbc1" />
+    <meta name="description" content="Jeden Tag ein neuer Weg zum Merken. Bring Licht ins Dunkel." />
+    <title>Amazing Maze: das tägliche Rätsel</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app" class="phone"></div>
+    <script type="module">
+      import { mountDaily } from "./daily.js";
+
+      const KEY = "amazing_daily_v1";
+      mountDaily(document.getElementById("app"), {
+        lang: new URLSearchParams(location.search).get("lang"),
+        shareUrl: new URL(location.pathname, location.href).href,
+        store: {
+          load: () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } },
+          save: (data) => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* privat */ } },
+        },
+      });
+    </script>
+  </body>
+</html>

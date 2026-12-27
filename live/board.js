@@ -21,9 +21,9 @@ function bulb(lit) {
   return g;
 }
 
-export function bulbIcon() {
+export function bulbIcon(lit = true) {
   const root = svg("svg", { viewBox: "-52 -58 104 100", class: "bulb-icon", "aria-hidden": "true" });
-  root.append(bulb(true));
+  root.append(bulb(lit));
   return root;
 }
 

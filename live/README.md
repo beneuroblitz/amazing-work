@@ -7,8 +7,23 @@ Gedächtnisspiel für Auftritte. Das Publikum scannt einen QR-Code, merkt sich d
 | `live/host.html` | Leinwand und Steuerung, am Laptop öffnen |
 | `live/` | Handy-Ansicht, hierhin führt der QR-Code |
 | `live/demo.html` | Beides nebeneinander mit erfundenen Mitspielern, ohne Firebase |
+| `live/daily.html` | Das tägliche Rätsel für die Website |
+| `live/daily-demo.html` | Tagesrätsel mit wählbarem Wochentag, speichert nichts |
 
-## Ablauf
+## Tägliches Rätsel
+
+Jeden Tag um Mitternacht (Ortszeit) gibt es einen neuen Weg, für alle denselben: montags 8 Schritte, sonntags 20. Nr. 1 ist der 28.12.2026. Es braucht weder Login noch Firebase. Serie und Ergebnis liegen nur im Browser des Spielers. Schwierigkeit je Wochentag steht in `daily-core.js`, Texte und Merktipps in `daily-i18n.js`.
+
+Einbetten, mit fester Sprache über `lang=de`, `fr` oder `en`:
+
+```html
+<iframe src="https://beneuroblitz.github.io/amazing-work/live/daily.html?lang=de"
+  title="Amazing Maze" allow="web-share; clipboard-write" width="100%" height="820" style="border:0"></iframe>
+```
+
+Manche Browser löschen gespeicherte Daten eingebetteter Seiten früher. Für eine verlässliche Serie ist ein direkter Link besser.
+
+## Ablauf des Live-Spiels
 
 1. Lobby mit QR-Code. Ein Klick auf einen Namen entfernt ihn.
 2. Runde 1: 9 Schritte.
