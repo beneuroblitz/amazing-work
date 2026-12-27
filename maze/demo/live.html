@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Amazing Maze Live Demo</title>
     <meta name="claude:search" content="Playable demo of a live memory maze for shows. The big screen and one phone sit side by side; the player memorises a glowing path on a grid and traces it in the dark while invented players compete. Mint and navy look. Also called Amazing Maze, an audience quiz-style party game." />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="../public/style.css" />
     <style>
       body { height: auto; min-height: 100%; background: #0d1147; }
       .demo { display: grid; grid-template-columns: minmax(0, 1fr) min(320px, 30vw); gap: 20px; align-items: center; padding: 20px; min-height: 100vh; }
@@ -37,18 +37,18 @@
       <div class="handset"><div id="phone" class="phone"></div></div>
     </div>
     <script type="module">
-      import { mountHost } from "./host.js";
-      import { mountPlayer } from "./player.js";
-      import { memoryHub } from "./store.js";
-      import { startBots } from "./demo-bots.js";
+      import { mountHost } from "../public/host.js";
+      import { mountPlayer } from "../public/player.js";
+      import { memoryHub } from "./hub.js";
+      import { startBots } from "./bots.js";
 
       const hub = memoryHub();
       mountHost(document.getElementById("stage"), {
-        connect: async () => hub("host"),
-        joinUrl: (code) => `https://beneuroblitz.github.io/amazing-work/live/?r=${code}`,
+        connect: async () => hub.host(),
+        joinUrl: (code) => `https://amazing-maze.example/live?r=${code}`,
         keys: false,
       });
-      mountPlayer(document.getElementById("phone"), { connect: async () => hub("me"), code: "DEMO", lang: "de" });
+      mountPlayer(document.getElementById("phone"), { connect: async () => hub.phone("me"), code: "DEMO", lang: "de" });
       startBots(hub);
     </script>
   </body>

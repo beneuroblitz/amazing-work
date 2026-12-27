@@ -1,11 +1,11 @@
-import { COUNTDOWN_S, ROUNDS } from "./core.js";
+import { COUNTDOWN_S, ROUNDS } from "../public/core.js";
 
 const NAMES = ["Lea", "Tom", "Marie", "Jonas", "Amélie", "Noah", "Sophie", "Luc", "Emma", "Felix", "Chloé", "Paul", "Nina", "Hugo", "Clara", "Max", "Inès", "Ben K.", "Julie", "Oskar", "Mia", "Théo", "Anna"];
 
 // Erfundene Mitspieler für die Demo. Ihre Werte sind Zufall, keine Messung.
 export function startBots(hub) {
-  const watcher = hub("watcher");
-  const bots = NAMES.map((name, i) => ({ name, store: hub(`bot${i}`), skill: Math.random() }));
+  const watcher = hub.phone("watcher");
+  const bots = NAMES.map((name, i) => ({ name, store: hub.phone(`bot${i}`), skill: Math.random() }));
   let seen = "";
   let open = [];
   watcher.watchRoom((room) => {

@@ -1,5 +1,5 @@
 import {
-  COUNTDOWN_S, GRACE_S, ROUNDS, cleanResult, compareTrick, makePath, nextStep, ranking, roundStats,
+  ROUNDS, cleanResult, compareTrick, ranking, roundStats,
 } from "./core.js";
 import { LANGS, formatNumber, translator } from "./i18n.js";
 import { brand, bulbIcon, createBoard } from "./board.js";
@@ -17,14 +17,12 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, ke
   let players = [];
   let timers = [];
   let live = null; // Elemente, die sich während einer Ansicht ändern
-  let rankTimer = null;
-  let sentRanks = "";
   let busy = false;
   let ended = false;
 
   const later = (fn, s) => timers.push(setTimeout(fn, s * 1000));
   const stopTimers = () => { timers.forEach(clearTimeout); timers = []; };
-  const active = () => players.filter((p) => !room.removed.includes(`${p.id}|${p.name}`));
+  const active = () => players;
   const trouble = () => { root.querySelector(".lost")?.removeAttribute("hidden"); };
 
   function show(cls, body, actions = []) {
@@ -32,7 +30,7 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, ke
     const langs = h("span", { class: "langs" }, LANGS.map((l) =>
       h("button", { type: "button", "aria-pressed": String(l === lang), onclick: () => setLang(l) }, l.toUpperCase())));
     const full = document.fullscreenEnabled &&
-      h("button", { type: "button", class: "quiet", onclick: toggleFull }, t("full"));
+      h("button", { type: "button", class: "quiet", onclick: toggleFull }, t("fullscreen"));
     root.replaceChildren(
       h("main", {}, body),
       h("footer", {}, brand(), langs, full, h("span", { class: "lost", role: "status", hidden: true }, t("lost")),
@@ -48,9 +46,9 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, ke
     lang = l;
     t = translator(l);
     document.documentElement.lang = l;
-    memory.save?.({ code, lang });
+    memory.save?.({ lang });
     if (room) {
-      store.update({ lang }).catch(trouble);
+      store.setLang(lang);
       // Eine laufende Runde wird nicht neu gezeichnet, sonst liefe die Uhr neu an.
       if (room.phase !== "round") render();
     } else if (ended) goodbye();
@@ -58,86 +56,59 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, ke
 
   const mainButton = (label, onclick) => h("button", { type: "button", class: "main", onclick }, label);
 
-  async function boot(fresh = false) {
+  function pinScreen(message = "") {
+    const input = h("input", { id: "pin", type: "password", autocomplete: "current-password", required: true });
+    const button = h("button", { type: "submit", class: "main" }, t("openRoom"));
+    show("message", h("form", {
+      class: "pin",
+      onsubmit: (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        boot(true, input.value);
+      },
+    }, bulbIcon(), h("h1", {}, t("title")), h("label", { for: "pin" }, t("pin")), input, h("p", { class: "msg", role: "alert" }, message), button));
+    input.focus();
+  }
+
+  async function boot(fresh = false, pin = "") {
     ended = false;
     show("message", h("h1", {}, t("creating")));
     try {
-      store ||= await connect(trouble);
-      room = !fresh && memory.code ? await store.resume(memory.code) : null;
-      if (room) code = memory.code;
-      else {
-        code = await store.open(lang);
-        room = { phase: "lobby", r: 0, path: [], removed: [], ranks: {} };
+      if (!store) {
+        store = await connect();
+        store.watchHost({ onRoom, onPlayers: (list) => { players = list; if (room) onPlayers(); }, onTrouble: trouble });
       }
-      memory.save?.({ code, lang });
-      players = [];
-      sentRanks = "";
-      root.stopWatch?.();
-      root.stopWatch = store.watchPlayers((list) => {
-        players = list;
-        if (room) onPlayers();
-      });
-      render();
+      room = null;
+      code = (!fresh && (await store.resume())) || "";
+      if (!code) {
+        if (store.needsPin && !pin) { pinScreen(); return; }
+        code = await store.open(lang, pin);
+      }
+      if (store.current()) onRoom(store.current());
     } catch (err) {
-      console.error(err);
+      if (["pin", "wait", "noPin"].includes(err.message)) { pinScreen(t(`${err.message}Error`)); return; }
       show("message", [h("h1", {}, t("hostError"))], [mainButton(t("retry"), () => boot(fresh))]);
     }
   }
 
+  function onRoom(next) {
+    root.querySelector(".lost")?.setAttribute("hidden", "");
+    if (!code) return;
+    const same = room && room.phase === next.phase && room.r === next.r;
+    room = next;
+    if (!same) render();
+  }
+
   function onPlayers() {
     root.querySelector(".lost")?.setAttribute("hidden", "");
-    if (room.phase === "lobby") live?.update();
-    if (room.phase === "round") {
-      live?.update();
-      const list = active();
-      const finished = list.filter((p) => p.results?.[room.r]).length;
-      if (list.length && finished === list.length && !live.closing) {
-        live.closing = true;
-        later(() => go(), GRACE_S);
-      }
-    }
-    if (room.phase === "results" || room.phase === "final") {
-      live?.update();
-      publishRanks();
-    }
+    live?.update?.();
   }
 
-  // Letzte Ergebnisse treffen kurz nach dem Rundenende ein: gesammelt verschicken.
-  function publishRanks() {
-    clearTimeout(rankTimer);
-    rankTimer = setTimeout(() => {
-      if (!room || (room.phase !== "results" && room.phase !== "final")) return;
-      const ranks = Object.fromEntries(ranking(active(), room.r).map((x) => [x.id, [x.rank, x.total]]));
-      const key = JSON.stringify(ranks);
-      if (key === sentRanks) return;
-      sentRanks = key;
-      room.ranks = ranks;
-      store.update({ ranks }).catch(trouble);
-    }, 700);
-  }
-
-  async function go() {
-    if (!room || busy) return;
-    const step = nextStep(room.phase, room.r);
-    if (!step) return;
-    if (step.phase === "round" && !active().length) return;
-    stopTimers();
-    if (step.phase === "round") {
-      const { n, steps } = ROUNDS[step.r];
-      step.path = makePath(n, steps);
-    }
-    busy = true;
-    const patch = { ...step };
-    try {
-      // Auf der Leinwand erst weiter, wenn die Handys die Nachricht bekommen können.
-      await store.update(patch);
-      Object.assign(room, patch);
-      render();
-    } catch (_err) {
-      trouble();
-    } finally {
-      busy = false;
-    }
+  // Weiter schaltet der Server; die neue Ansicht kommt über onRoom.
+  function go() {
+    if (!room) return;
+    if (room.phase !== "round" && room.phase !== "results" && !active().length) return;
+    store.advance(room);
   }
 
   function render() {
@@ -175,9 +146,7 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, ke
   }
 
   function remove(p) {
-    room.removed = [...room.removed, `${p.id}|${p.name}`];
-    store.update({ removed: room.removed }).catch(trouble);
-    live?.update();
+    store.remove(p.id);
   }
 
   function roundTitle(r) {
@@ -185,8 +154,9 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, ke
   }
 
   function round() {
-    const { r, path } = room;
+    const { r, path, inMs } = room;
     const { n, show: showS, limit } = ROUNDS[r];
+    const dark = inMs / 1000;
     const board = createBoard(n);
     const head = h("h1", {}, t("ready"));
     const clock = h("p", { class: "clock" });
@@ -198,7 +168,6 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, ke
     const tick = () => { clock.textContent = String(Math.max(0, Math.ceil((until - performance.now()) / 1000))); };
     const loop = () => { tick(); later(loop, 0.2); };
     live = {
-      closing: false,
       update() {
         const all = active();
         const inGoal = all
@@ -215,19 +184,20 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, ke
       h("section", { class: "field" }, board.el),
       h("section", { class: "side" }, h("p", { class: "label" }, roundTitle(r)), head, clock, goal, list),
     ], [h("button", { type: "button", class: "quiet", onclick: go }, t("endRound"))]);
-    setClock(COUNTDOWN_S);
+    setClock(Math.max(0, dark - showS));
     loop();
-    later(() => { head.textContent = t("memorise"); board.showPath(path); setClock(showS); }, COUNTDOWN_S);
+    if (dark > 0) {
+      later(() => { head.textContent = t("memorise"); board.showPath(path); setClock(Math.min(showS, dark)); }, Math.max(0, dark - showS));
+    }
     later(() => {
       head.textContent = t("go");
       root.classList.add("dark");
       board.showTrail(path, 0);
       playing = true;
-      setClock(limit);
+      setClock(limit + Math.min(0, dark));
       live.update();
-    }, COUNTDOWN_S + showS);
-    later(() => { live.closing = true; go(); }, COUNTDOWN_S + showS + limit + GRACE_S);
-    onPlayers();
+    }, Math.max(0, dark));
+    live.update();
   }
 
   function results() {
@@ -272,7 +242,6 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, ke
       h("section", { class: "side" }, h("h1", {}, final ? t("final") : t("results", { n: r + 1 })), table),
     ], [action]);
     live.update();
-    publishRanks();
   }
 
   function tip() {
@@ -290,12 +259,9 @@ export function mountHost(root, { connect, joinUrl, lang = "de", memory = {}, ke
     if (busy) return;
     busy = true;
     try {
-      clearTimeout(rankTimer);
       await store.finish();
-      root.stopWatch?.();
       room = null;
       ended = true;
-      memory.clear?.();
       goodbye();
     } catch (_err) {
       trouble();

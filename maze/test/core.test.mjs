@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ROUNDS, cleanName, compareTrick, isNeighbour, makeCode, makePath, nextStep, points, ranking } from "../core.js";
-import { dictionaries } from "../i18n.js";
-import { createRun } from "../board.js";
+import { ROUNDS, cleanName, compareTrick, fairTime, isNeighbour, makeCode, makePath, nextStep, points, ranking, replay } from "../public/core.js";
+import { dictionaries } from "../public/i18n.js";
+import { createRun } from "../public/board.js";
 
 test("Wege sind zusammenhängend und ohne doppelte Felder", () => {
   for (const { n, steps } of ROUNDS) {
@@ -73,4 +73,20 @@ test("Alle Sprachen haben dieselben Texte und Platzhalter", () => {
 test("Namen und Codes", () => {
   assert.equal(cleanName("  A   B  "), "A B");
   assert.match(makeCode(), /^[A-Z]{4}$/);
+});
+
+test("Nachspielen prüft jeden Schritt", () => {
+  const path = [0, 1, 6];
+  assert.deepEqual(replay(5, path, [[5, 100], [1, 200], [6, 300]]), { p: 2, e: 1, misses: [0], ms: 300, done: true });
+  assert.equal(replay(5, path, [[6, 100]]), null, "Sprung");
+  assert.equal(replay(5, path, [[1, 200], [6, 100]]), null, "Zeit läuft rückwärts");
+  assert.equal(replay(5, path, [[1, 1], [6, 2], [7, 3]]), null, "weiter nach dem Ziel");
+  assert.equal(replay(5, path, "x"), null);
+});
+
+test("Zeit: Gerät darf nur wenig unter dem Server liegen", () => {
+  assert.equal(fairTime(10, 9), 9);
+  assert.equal(fairTime(10, 2), 10);
+  assert.equal(fairTime(10, 12), 10);
+  assert.equal(fairTime(10, NaN), 10);
 });

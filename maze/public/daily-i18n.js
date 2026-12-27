@@ -1,5 +1,8 @@
 export const DAILY = {
   de: {
+    world: "Rangliste weltweit", place: "Platz {n} von {m}", empty: "Noch steht niemand auf der Liste.", score: "Wertung: {n}", rule: "Zeit plus 3 s je Fehler und 10 s je Extra-Blick",
+    nick: "Name für die Rangliste", country: "Land", noCountry: "Keine Angabe", sign: "In die Rangliste eintragen", unsign: "Meinen Eintrag entfernen",
+    public: "Name und Land sind 30 Tage lang für alle sichtbar. Ein Spitzname genügt.", privacy: "Datenschutz", badName: "Bitte wähle einen anderen Namen.", offline: "Keine Verbindung. Bitte versuche es noch einmal.",
     title: "Amazing Maze", sub: "Das tägliche Rätsel", no: "Nr. {n}, {day}", steps: "{n} Schritte",
     level: ["Leicht", "Leicht", "Mittel", "Mittel", "Schwer", "Schwer", "Sehr schwer"],
     days: ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
@@ -7,7 +10,7 @@ export const DAILY = {
     intro: "Merke dir den Weg zur Glühbirne und fahre ihn im Dunkeln nach.", start: "Weg zeigen", resume: "Weiterspielen",
     memorise: "Merke dir den Weg", go: "Bring Licht ins Dunkel", peek: "Weg noch einmal ansehen",
     won: "Licht an!", time: "Zeit", errors: "Fehler", looks: "Extra-Blicke", streak1: "1 Tag in Folge", streak: "{n} Tage in Folge",
-    share: "Ergebnis teilen", copied: "Kopiert, jetzt einfügen", tip: "Merktipp des Tages", next: "Das nächste Rätsel gibt es um Mitternacht.",
+    share: "Ergebnis teilen", copied: "Kopiert, jetzt einfügen", tip: "Merktipp des Tages", next: "Das nächste Rätsel gibt es um Mitternacht (Brüsseler Zeit).",
     clean: "ohne Fehler", nErrors: "{n} Fehler", nLooks: "Extra-Blicke: {n}", sec: "{n} s",
     tips: [
       "Teile den Weg in Dreierstücke. Drei kurze Stücke merkst du dir leichter als neun einzelne Schritte.",
@@ -20,6 +23,9 @@ export const DAILY = {
     ],
   },
   fr: {
+    world: "Classement mondial", place: "Place {n} sur {m}", empty: "Personne n’est encore inscrit.", score: "Score : {n}", rule: "Temps plus 3 s par erreur et 10 s par coup d’œil en plus",
+    nick: "Nom pour le classement", country: "Pays", noCountry: "Non précisé", sign: "S’inscrire au classement", unsign: "Retirer mon inscription",
+    public: "Le nom et le pays sont visibles par tous pendant 30 jours. Un pseudo suffit.", privacy: "Confidentialité", badName: "Choisis un autre nom, s’il te plaît.", offline: "Pas de connexion. Essaie encore une fois.",
     title: "Amazing Maze", sub: "Le défi du jour", no: "N° {n}, {day}", steps: "{n} pas",
     level: ["Facile", "Facile", "Moyen", "Moyen", "Difficile", "Difficile", "Très difficile"],
     days: ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
@@ -27,7 +33,7 @@ export const DAILY = {
     intro: "Mémorise le chemin vers l’ampoule et retrace-le dans le noir.", start: "Voir le chemin", resume: "Continuer",
     memorise: "Mémorise le chemin", go: "Apporte la lumière", peek: "Revoir le chemin",
     won: "Lumière !", time: "Temps", errors: "Erreurs", looks: "Coups d’œil en plus", streak1: "1 jour de suite", streak: "{n} jours de suite",
-    share: "Partager le résultat", copied: "Copié, tu peux coller", tip: "L’astuce du jour", next: "Le prochain défi arrive à minuit.",
+    share: "Partager le résultat", copied: "Copié, tu peux coller", tip: "L’astuce du jour", next: "Le prochain défi arrive à minuit (heure de Bruxelles).",
     clean: "sans erreur", nErrors: "erreurs : {n}", nLooks: "coups d’œil en plus : {n}", sec: "{n} s",
     tips: [
       "Découpe le chemin en morceaux de trois. Trois petits morceaux se retiennent mieux que neuf pas isolés.",
@@ -40,6 +46,9 @@ export const DAILY = {
     ],
   },
   en: {
+    world: "World ranking", place: "Place {n} of {m}", empty: "Nobody is on the list yet.", score: "Score: {n}", rule: "Time plus 3 s per mistake and 10 s per extra look",
+    nick: "Name for the ranking", country: "Country", noCountry: "Not stated", sign: "Join the ranking", unsign: "Remove my entry",
+    public: "Name and country are visible to everyone for 30 days. A nickname is fine.", privacy: "Privacy", badName: "Please choose a different name.", offline: "No connection. Please try again.",
     title: "Amazing Maze", sub: "The daily puzzle", no: "No. {n}, {day}", steps: "{n} steps",
     level: ["Easy", "Easy", "Medium", "Medium", "Hard", "Hard", "Very hard"],
     days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -47,7 +56,7 @@ export const DAILY = {
     intro: "Memorise the path to the light bulb and trace it in the dark.", start: "Show the path", resume: "Continue",
     memorise: "Memorise the path", go: "Bring light into the dark", peek: "Look at the path again",
     won: "Lights on!", time: "Time", errors: "Mistakes", looks: "Extra looks", streak1: "1 day in a row", streak: "{n} days in a row",
-    share: "Share your result", copied: "Copied, now paste it", tip: "Memory tip of the day", next: "The next puzzle arrives at midnight.",
+    share: "Share your result", copied: "Copied, now paste it", tip: "Memory tip of the day", next: "The next puzzle arrives at midnight, Brussels time.",
     clean: "no mistakes", nErrors: "mistakes: {n}", nLooks: "extra looks: {n}", sec: "{n} s",
     tips: [
       "Split the path into threes. Three short pieces are easier to remember than nine single steps.",

@@ -1,4 +1,4 @@
-import { COUNTDOWN_S, NAME_MAX, ROUNDS, cleanCode, cleanName, points } from "./core.js";
+import { NAME_MAX, ROUNDS, cleanCode, cleanName, points } from "./core.js";
 import { LANGS, browserLang, formatNumber, translator } from "./i18n.js";
 import { brand, bulbIcon, createBoard, createRun } from "./board.js";
 import { h } from "./dom.js";
@@ -11,8 +11,6 @@ export function mountPlayer(root, { connect, code = "", name = "", lang = browse
   let game = null; // laufende Runde auf diesem Handy
   let screen = "join";
   let timers = [];
-  const results = {};
-  const played = new Set(memory.played || []);
 
   const later = (fn, s) => timers.push(setTimeout(fn, s * 1000));
   const stopTimers = () => { timers.forEach(clearTimeout); timers = []; };
@@ -62,14 +60,22 @@ export function mountPlayer(root, { connect, code = "", name = "", lang = browse
 
   async function enter() {
     try {
-      store ||= await connect();
-      if (!(await store.join(code, name))) return "badCode";
-    } catch (err) {
-      return /operation-not-allowed|configuration-not-found|permission-denied/.test(err?.code || "") ? "setup" : "offline";
+      if (!store) {
+        store = await connect();
+        store.watchRoom(onRoom);
+        store.onProblem((id) => {
+          stopTimers();
+          game = null;
+          joinScreen(t(id));
+        });
+      }
+      const problem = await store.join(code, name);
+      if (problem) return problem;
+    } catch (_err) {
+      return "offline";
     }
-    memory.save?.({ code, name, played: [...played] });
-    if (!room) store.watchRoom(onRoom);
-    else onRoom(room);
+    memory.save?.({ code, name });
+    if (room) onRoom(room);
     return "";
   }
 
@@ -83,17 +89,13 @@ export function mountPlayer(root, { connect, code = "", name = "", lang = browse
       if (before) info("over", t("ended"));
       return;
     }
-    if (room.removed?.includes(`${store.id()}|${name}`)) {
-      stopTimers();
-      game = null;
-      joinScreen(t("removed"));
-      return;
-    }
-    if (screen === "join" && before && before.removed?.includes(`${store.id()}|${name}`)) return;
+    if (!store.joined()) return;
     if (room.phase === "round") {
       if (game?.r === room.r) return;
-      if (played.has(room.r)) info("wait", t("waitNext"));
-      else startRound(room.r, room.path);
+      const old = store.progress(room.r);
+      // Wer erst im Dunkeln dazukommt, hat den Weg nicht gesehen.
+      if (old.done || (!old.run && room.inMs < 0)) info("wait", t("waitNext"));
+      else startRound(room, old.run);
       return;
     }
     if (game && !game.sent) finish(false);
@@ -106,20 +108,20 @@ export function mountPlayer(root, { connect, code = "", name = "", lang = browse
 
   function info(cls, big, ...rest) {
     screen = cls;
-    show(`info ${cls}`, bulbIcon(), h("h1", {}, big), rest.map((line) => h("p", {}, line)), brand());
+    show(`info ${cls}`, bulbIcon(), h("h1", {}, big), rest.filter(Boolean).map((line) => h("p", {}, line)), brand());
   }
 
   function roundLabel(r) {
     return ROUNDS[r].factor > 1 ? t("finale") : t("round", { n: r + 1, m: ROUNDS.length });
   }
 
-  function startRound(r, path) {
+  // inMs: Zeit, bis es dunkel wird. Negativ, wenn das Handy mitten in der Runde neu lädt.
+  function startRound({ r, path, inMs }, old) {
     stopTimers();
     const { n, show: showS, limit } = ROUNDS[r];
-    played.add(r);
-    memory.save?.({ code, name, played: [...played] });
     screen = "game";
     const run = createRun(n, path);
+    if (old) Object.assign(run, old);
     const board = createBoard(n, { onStep: step, label: t("howto") });
     const head = h("h1", { "aria-live": "polite" }, t("ready"));
     const bar = h("i", {});
@@ -134,26 +136,31 @@ export function mountPlayer(root, { connect, code = "", name = "", lang = browse
       bar.style.transition = `transform ${seconds}s linear`;
       bar.style.transform = "scaleX(0)";
     };
-    drain(COUNTDOWN_S);
-    later(() => {
-      head.textContent = t("memorise");
-      board.showPath(path);
-      drain(showS);
-    }, COUNTDOWN_S);
+    const dark = inMs / 1000;
+    const light = dark - showS;
+    if (light > 0) drain(light);
+    if (dark > 0) {
+      later(() => {
+        head.textContent = t("memorise");
+        board.showPath(path);
+        drain(Math.min(showS, dark));
+      }, Math.max(0, light));
+    }
     later(() => {
       head.textContent = t("go");
       root.classList.add("dark");
-      board.showTrail(path, 0);
+      board.showTrail(path, run.p);
       game.live = true;
-      game.started = performance.now();
-      drain(limit);
-    }, COUNTDOWN_S + showS);
-    later(() => finish(false), COUNTDOWN_S + showS + limit);
+      game.started = performance.now() + Math.min(0, inMs);
+      drain(limit + Math.min(0, dark));
+    }, Math.max(0, dark));
+    later(() => finish(false), dark + limit);
   }
 
   function step(cell) {
     if (!game?.live) return;
     const outcome = game.run.step(cell);
+    if (outcome) store.step(game.r, cell, (performance.now() - game.started) / 1000);
     if (outcome === "ok") {
       game.board.showTrail(game.path, game.run.p);
       if (game.run.done()) finish(true);
@@ -187,8 +194,7 @@ export function mountPlayer(root, { connect, code = "", name = "", lang = browse
     const result = { p: run.p, t: Math.round(Math.min(limit, seconds) * 100) / 100, e: run.e };
     game.sent = true;
     game.live = false;
-    results[r] = result;
-    store.submit(r, result).catch(() => {});
+    store.submit(r, result);
     root.classList.remove("dark");
     root.classList.add(done ? "won" : "lost");
     root.querySelector(".timer").classList.add("off");
@@ -202,16 +208,16 @@ export function mountPlayer(root, { connect, code = "", name = "", lang = browse
   }
 
   function rankScreen(final) {
-    const mine = room.ranks?.[store.id()];
+    const mine = room.mine;
     if (!mine) {
-      info("wait", t("lookUp"), final ? t("ended") : t("waitNext"));
+      info("wait", t("lookUp"), final ? t("ended") : "");
       return;
     }
     screen = "rank";
     show("info rank",
       h("p", {}, final ? t("playedAs") : roundLabel(room.r)),
       h("h1", {}, t("rank", { n: mine[0] })),
-      h("p", {}, t("of", { n: Object.keys(room.ranks).length })),
+      h("p", {}, t("of", { n: mine[2] })),
       h("strong", {}, t("pts", { n: formatNumber(mine[1], lang) })),
       final ? [h("p", {}, t("keep")), h("p", {}, t("ended"))] : h("p", {}, t("lookUp")), brand());
   }

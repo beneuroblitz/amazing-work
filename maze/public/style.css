@@ -170,3 +170,22 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--navy); outl
 .daily .tip { width: 100%; max-width: 420px; background: var(--pale); border-radius: 14px; padding: 14px 18px; }
 .daily .tip p { font-weight: 500; }
 .daily textarea { width: 100%; max-width: 420px; font: inherit; font-size: 16px; border: 2px solid var(--navy); border-radius: 14px; padding: 12px; }
+
+/* PIN der Spielleitung */
+.pin { display: grid; gap: 12px; justify-items: center; width: min(100%, 420px); font-size: 18px; }
+.pin input { width: 100%; min-height: 54px; border: 2px solid var(--navy); border-radius: 14px; background: #fff; padding: 8px 16px; text-align: center; }
+
+/* Weltweite Rangliste */
+.daily .score { text-align: center; font-weight: 700; font-size: 20px; }
+.daily .score small { display: block; font-size: 15px; font-weight: 500; }
+.world { width: 100%; max-width: 420px; display: grid; gap: 10px; }
+.world ol { display: grid; gap: 4px; }
+.world li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) 2.2em auto; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; background: var(--pale); }
+.world li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.world li.me { background: var(--navy); color: #fff; }
+.world abbr { text-decoration: none; font-size: 14px; font-weight: 600; }
+.world a { color: inherit; }
+.daily.won .main, .daily.won form { color: var(--navy); }
+.daily.won .main { color: #fff; }
+.phone select { width: 100%; min-height: 54px; border: 2px solid var(--navy); border-radius: 14px; background: #fff; color: var(--navy); padding: 8px 14px; font: inherit; }
+.phone select:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }

@@ -1,7 +1,9 @@
-// Regeln des täglichen Rätsels: Datum bestimmt den Weg, für alle gleich.
-import { makePath } from "./core.js";
+// Regeln des täglichen Rätsels, gemeinsam für Browser und Server.
+// Den Weg selbst kennt nur der Server: Sonst ließe er sich im Voraus ausrechnen.
 
-const FIRST_DAY = "2026-12-28"; // Nr. 1, ein Montag
+export const FIRST_DAY = "2026-12-28"; // Nr. 1, ein Montag
+export const LOOK_PENALTY_MS = 10000;
+export const ERROR_PENALTY_MS = 3000;
 
 // Index 0 = Montag. n: Feldgröße, steps: Schritte, show: Sekunden zum Merken.
 export const WEEK = [
@@ -14,32 +16,23 @@ export const WEEK = [
   { n: 7, steps: 20, show: 9 },
 ];
 
-// Kalendertag am Ort des Spielers, unabhängig von der Uhrzeit.
-export function dayKey(date = new Date()) {
-  const two = (v) => String(v).padStart(2, "0");
-  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
-}
+const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels", year: "numeric", month: "2-digit", day: "2-digit" });
+
+// Weltweit derselbe Tag: Gewechselt wird um Mitternacht in Brüssel.
+export const dayKey = (date = new Date()) => parts.format(date);
 
 const dayNumber = (key) => Math.round(Date.parse(`${key}T00:00:00Z`) / 86400e3);
 export const addDays = (key, days) => new Date((dayNumber(key) + days) * 86400e3).toISOString().slice(0, 10);
 export const weekday = (key) => (new Date(`${key}T00:00:00Z`).getUTCDay() + 6) % 7;
+export const puzzleNo = (key) => dayNumber(key) - dayNumber(FIRST_DAY) + 1;
 
-// Fester Zufall (mulberry32): gleiche Zahl, gleicher Weg, in jedem Browser.
-function seeded(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let x = Math.imul(a ^ (a >>> 15), a | 1);
-    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export function puzzle(key) {
+export function dayInfo(key) {
   const day = weekday(key);
-  const { n, steps, show } = WEEK[day];
-  return { key, day, n, steps, show, no: dayNumber(key) - dayNumber(FIRST_DAY) + 1, path: makePath(n, steps, seeded(dayNumber(key) * 7919)) };
+  return { key, day, no: puzzleNo(key), ...WEEK[day] };
 }
+
+// Wertungszeit: Zeit plus Zuschläge für Fehler und erneute Blicke.
+export const scoreMs = ({ ms, e, looks }) => Math.round(ms + e * ERROR_PENALTY_MS + looks * LOOK_PENALTY_MS);
 
 // Tage in Folge bis heute. Ist heute noch offen, zählt die Serie bis gestern.
 export function streak(done, today) {

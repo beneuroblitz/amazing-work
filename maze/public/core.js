@@ -118,6 +118,33 @@ export function roundStats(players, r) {
   };
 }
 
+// Ergebnis eines Laufs aus den angetippten Feldern: [[Feld, Millisekunden], ...].
+// Prüft jeden Schritt; liefert null, wenn die Liste nicht stimmen kann.
+export function replay(n, path, taps) {
+  if (!Array.isArray(taps) || taps.length > 2000) return null;
+  let p = 0;
+  let e = 0;
+  let last = 0;
+  const misses = [];
+  for (const tap of taps) {
+    if (!Array.isArray(tap) || !Number.isInteger(tap[0]) || !Number.isFinite(tap[1]) || tap[1] < last) return null;
+    [, last] = tap;
+    if (p === path.length - 1 || tap[0] < 0 || tap[0] >= n * n || !isNeighbour(n, path[p], tap[0])) return null;
+    if (tap[0] === path[p + 1]) p += 1;
+    else {
+      e += 1;
+      if (!misses.includes(p)) misses.push(p);
+    }
+  }
+  return { p, e, misses, ms: last, done: p === path.length - 1 };
+}
+
+// Zeit laut Server gilt. Die Angabe des Geräts zählt nur, wenn sie höchstens
+// slack darunter liegt: So kostet eine langsame Leitung keine Punkte.
+export function fairTime(server, device, slack = 1.5) {
+  return Number.isFinite(device) && device >= server - slack && device <= server ? device : server;
+}
+
 // Vergleich nur mit Leuten, die beide Runden gespielt haben.
 export function compareTrick(players) {
   const both = players.filter((pl) => cleanResult(0, pl.results?.[0]) && cleanResult(1, pl.results?.[1]));
