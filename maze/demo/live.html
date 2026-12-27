@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Amazing Maze Live Demo</title>
+    <meta name="claude:search" content="Playable demo of a live memory maze for shows. The big screen and one phone sit side by side; the player memorises a glowing path on a grid and traces it in the dark while invented players compete. Mint and navy look. Also called Amazing Maze, an audience quiz-style party game." />
+    <link rel="stylesheet" href="../public/style.css" />
+    <style>
+      body { height: auto; min-height: 100%; background: #0d1147; }
+      .demo { display: grid; grid-template-columns: minmax(0, 1fr) min(320px, 30vw); gap: 20px; align-items: center; padding: 20px; min-height: 100vh; }
+      .screen { container-type: size; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; }
+      .screen .stage { --u: min(1cqw, 1.7cqh); height: 100%; min-height: 0; }
+      .screen .stage footer { padding: 6px 12px 10px; font-size: 13px; }
+      .screen .main { min-height: 44px; }
+      .hint { color: #fff; font-size: 15px; margin-top: 10px; }
+      .handset { height: 620px; border: 8px solid #05072a; border-radius: 34px; overflow: auto; }
+      .handset .phone h1 { font-size: 24px; }
+      .handset .phone.rank h1 { font-size: 52px; }
+      @media (max-width: 860px) {
+        .demo { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+        .hint { color: #fff; font-size: 15px; margin-top: 10px; }
+      .handset { width: min(100%, 380px); margin: auto; }
+        .screen { container-type: inline-size; aspect-ratio: auto; }
+        .screen .stage { --u: 1.5cqw; height: auto; min-height: 480px; }
+        .screen .stage main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; padding: 14px 14px 0; }
+        .screen .stage .field, .screen .stage section { height: auto; }
+        .screen .stage .field .board, .screen .stage.results .field .board { height: auto; width: 100%; }
+        .screen .stage .qr { width: 100%; max-width: 200px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo">
+      <div><div class="screen"><div id="stage" class="stage"></div></div>
+        <p class="hint">Demo: Mitspieler und Ergebnisse sind erfunden, der QR-Code ist nur ein Beispiel.</p></div>
+      <div class="handset"><div id="phone" class="phone"></div></div>
+    </div>
+    <script type="module">
+      import { mountHost } from "../public/host.js";
+      import { mountPlayer } from "../public/player.js";
+      import { memoryHub } from "./hub.js";
+      import { startBots } from "./bots.js";
+
+      const hub = memoryHub();
+      mountHost(document.getElementById("stage"), {
+        connect: async () => hub.host(),
+        joinUrl: (code) => `https://amazing-maze.example/live?r=${code}`,
+        keys: false,
+      });
+      mountPlayer(document.getElementById("phone"), { connect: async () => hub.phone("me"), code: "DEMO", lang: "de" });
+      startBots(hub);
+    </script>
+  </body>
+</html>
