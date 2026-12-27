@@ -1,0 +1,104 @@
+export const LANGS = ["de", "fr", "en"];
+
+const T = {
+  de: {
+    join: "Mitspielen", code: "Code", name: "Dein Name", nameHint: "So stehst du auf der Leinwand.",
+    joining: "Verbinde …", badCode: "Diesen Code gibt es gerade nicht.", needName: "Bitte gib einen Namen ein.",
+    needCode: "Der Code hat vier Buchstaben.", offline: "Keine Verbindung. Bitte versuche es noch einmal.",
+    setup: "Das Spiel ist noch nicht freigeschaltet. Bitte gib der Spielleitung Bescheid.",
+    removed: "Bitte wähle einen anderen Namen.", inGame: "Du bist dabei, {name}!",
+    waitStart: "Gleich geht es los. Schau auf die Leinwand.", waitNext: "Du spielst ab der nächsten Runde mit.",
+    howto: "Merke dir den leuchtenden Weg. Dann fahre ihn mit dem Finger nach.",
+    ready: "Gleich leuchtet der Weg auf", memorise: "Merke dir den Weg", go: "Jetzt du: fahre den Weg nach",
+    wrong: "Falsches Feld", errors: "{n} Fehler", goal: "Geschafft!", timeUp: "Zeit um",
+    partial: "{p} von {s} Schritten", pts: "{n} Punkte", rank: "Platz {n}", of: "von {n}",
+    lookUp: "Schau auf die Leinwand.", ended: "Das Spiel ist beendet. Danke fürs Mitspielen!",
+    playedAs: "Dein Endstand", round: "Runde {n} von {m}", finale: "Finale, doppelte Punkte",
+    // Leinwand
+    title: "Amazing Maze Live", scan: "Scanne den Code und spiel mit", orOpen: "Oder öffne {url} und gib ein:",
+    players: "{n} dabei", player1: "1 dabei", start: "Runde 1 starten", next: "Weiter", endRound: "Runde beenden",
+    startRound: "Runde {n} starten", removeHint: "Klick auf einen Namen entfernt ihn.",
+    inGoal: "{a} von {b} im Ziel", sec: "{n} s", results: "So lief Runde {n}",
+    solved: "{n} % im Ziel", flawless: "{n} % ohne Fehler",
+    tipTitle: "Der Merktrick", tip1: "Zerlege den Weg in Stücke aus drei Schritten.",
+    tip2: "Mach aus jedem Stück ein Bild: eine Treppe, ein Haken, ein Blitz.",
+    tip3: "Verbinde die Bilder zu einer kleinen Geschichte.", tipNext: "Runde 2 ist genauso schwer. Mal sehen, was der Trick bringt.",
+    before: "Ohne Trick", after: "Mit Trick", compare: "Ohne Fehler ins Ziel", final: "Die Besten heute",
+    finish: "Spiel beenden und Daten löschen", finished: "Alle Namen und Ergebnisse sind gelöscht.", again: "Neues Spiel",
+    creating: "Spielraum wird geöffnet …", full: "Vollbild", noPlayers: "Noch niemand dabei",
+    hostError: "Der Spielraum lässt sich nicht öffnen. Prüfe die Internetverbindung und ob Firebase wie in der Anleitung eingerichtet ist.",
+    retry: "Noch einmal versuchen", lost: "Verbindung unterbrochen. Ich versuche es weiter.",
+    confirmFinish: "Wirklich löschen?",
+  },
+  fr: {
+    join: "Participer", code: "Code", name: "Ton nom", nameHint: "Il s’affichera sur le grand écran.",
+    joining: "Connexion …", badCode: "Ce code n’existe pas en ce moment.", needName: "Indique un nom, s’il te plaît.",
+    needCode: "Le code a quatre lettres.", offline: "Pas de connexion. Essaie encore une fois.",
+    setup: "Le jeu n’est pas encore activé. Préviens l’équipe d’animation.",
+    removed: "Choisis un autre nom, s’il te plaît.", inGame: "Tu participes, {name} !",
+    waitStart: "Ça commence bientôt. Regarde le grand écran.", waitNext: "Tu joues dès la prochaine manche.",
+    howto: "Mémorise le chemin lumineux. Puis retrace-le avec le doigt.",
+    ready: "Le chemin va s’allumer", memorise: "Mémorise le chemin", go: "À toi : retrace le chemin",
+    wrong: "Mauvaise case", errors: "Erreurs : {n}", goal: "Réussi !", timeUp: "Temps écoulé",
+    partial: "{p} pas sur {s}", pts: "{n} points", rank: "Place {n}", of: "sur {n}",
+    lookUp: "Regarde le grand écran.", ended: "Le jeu est terminé. Merci d’avoir joué !",
+    playedAs: "Ton résultat final", round: "Manche {n} sur {m}", finale: "Finale, points doublés",
+    title: "Amazing Maze Live", scan: "Scanne le code et joue avec nous", orOpen: "Ou ouvre {url} et saisis :",
+    players: "{n} dans la partie", player1: "1 dans la partie", start: "Lancer la manche 1", next: "Continuer", endRound: "Terminer la manche",
+    startRound: "Lancer la manche {n}", removeHint: "Un clic sur un nom le retire.",
+    inGoal: "{a} sur {b} à l’arrivée", sec: "{n} s", results: "Résultats de la manche {n}",
+    solved: "{n} % à l’arrivée", flawless: "{n} % sans erreur",
+    tipTitle: "L’astuce de mémoire", tip1: "Découpe le chemin en morceaux de trois pas.",
+    tip2: "Fais de chaque morceau une image : un escalier, un crochet, un éclair.",
+    tip3: "Relie les images en une petite histoire.", tipNext: "La manche 2 est tout aussi difficile. Voyons ce que l’astuce apporte.",
+    before: "Sans astuce", after: "Avec astuce", compare: "Arrivée sans erreur", final: "Le palmarès du jour",
+    finish: "Terminer et effacer les données", finished: "Tous les noms et résultats sont effacés.", again: "Nouvelle partie",
+    creating: "Ouverture de la salle …", full: "Plein écran", noPlayers: "Personne pour l’instant",
+    hostError: "Impossible d’ouvrir la salle. Vérifie la connexion internet et la configuration de Firebase.",
+    retry: "Réessayer", lost: "Connexion interrompue. Nouvelle tentative en cours.",
+    confirmFinish: "Vraiment effacer ?",
+  },
+  en: {
+    join: "Join", code: "Code", name: "Your name", nameHint: "This is how you appear on the big screen.",
+    joining: "Connecting …", badCode: "This code doesn’t exist right now.", needName: "Please enter a name.",
+    needCode: "The code has four letters.", offline: "No connection. Please try again.",
+    setup: "The game isn’t enabled yet. Please tell the host.",
+    removed: "Please choose a different name.", inGame: "You’re in, {name}!",
+    waitStart: "Starting soon. Watch the big screen.", waitNext: "You’ll join from the next round.",
+    howto: "Memorise the glowing path. Then trace it with your finger.",
+    ready: "The path is about to light up", memorise: "Memorise the path", go: "Your turn: trace the path",
+    wrong: "Wrong square", errors: "Mistakes: {n}", goal: "You made it!", timeUp: "Time’s up",
+    partial: "{p} of {s} steps", pts: "{n} points", rank: "Place {n}", of: "of {n}",
+    lookUp: "Look at the big screen.", ended: "The game is over. Thanks for playing!",
+    playedAs: "Your final result", round: "Round {n} of {m}", finale: "Final, double points",
+    title: "Amazing Maze Live", scan: "Scan the code and join in", orOpen: "Or open {url} and enter:",
+    players: "{n} playing", player1: "1 playing", start: "Start round 1", next: "Continue", endRound: "End round",
+    startRound: "Start round {n}", removeHint: "Click a name to remove it.",
+    inGoal: "{a} of {b} finished", sec: "{n} s", results: "How round {n} went",
+    solved: "{n}% finished", flawless: "{n}% without mistakes",
+    tipTitle: "The memory trick", tip1: "Split the path into pieces of three steps.",
+    tip2: "Turn each piece into a picture: a staircase, a hook, a lightning bolt.",
+    tip3: "Link the pictures into a little story.", tipNext: "Round 2 is just as hard. Let’s see what the trick does.",
+    before: "Without the trick", after: "With the trick", compare: "Finished without mistakes", final: "Today’s best",
+    finish: "End game and delete data", finished: "All names and results are deleted.", again: "New game",
+    creating: "Opening the room …", full: "Full screen", noPlayers: "Nobody here yet",
+    hostError: "The room can’t be opened. Check the internet connection and the Firebase setup.",
+    retry: "Try again", lost: "Connection interrupted. Still trying.",
+    confirmFinish: "Really delete?",
+  },
+};
+
+export function translator(lang) {
+  const dict = T[lang] || T.de;
+  return (key, vars = {}) => (dict[key] ?? key).replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? "");
+}
+
+export function browserLang(list = navigator.languages || [navigator.language]) {
+  return list.map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => LANGS.includes(l)) || "en";
+}
+
+export function formatNumber(value, lang, digits = 0) {
+  return value.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+export const dictionaries = T;

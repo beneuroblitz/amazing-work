@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Amazing Maze Live: Leinwand</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app" class="stage"></div>
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore-compat.js"></script>
+    <script type="module">
+      import { mountHost } from "./host.js";
+      import { firebaseStore } from "./store.js";
+
+      const KEY = "amazing_live_host";
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* privat */ }
+      mountHost(document.getElementById("app"), {
+        connect: firebaseStore,
+        lang: saved.lang || "de",
+        joinUrl: (code) => {
+          const url = new URL("./", location.href);
+          url.searchParams.set("r", code);
+          return url.href;
+        },
+        memory: {
+          code: saved.code,
+          save: (data) => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* privat */ } },
+          clear: () => { try { localStorage.removeItem(KEY); } catch { /* privat */ } },
+        },
+      });
+      navigator.wakeLock?.request("screen").catch(() => {});
+    </script>
+  </body>
+</html>
