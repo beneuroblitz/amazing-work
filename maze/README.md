@@ -20,14 +20,14 @@ Danach geht jede Änderung am verbundenen Zweig von selbst online.
 
 ## Tägliches Rätsel
 
-Um Mitternacht in Brüssel gibt es einen neuen Weg, weltweit denselben: montags 8 Schritte, sonntags 20. Nr. 1 ist der 28.12.2026. Schwierigkeit je Wochentag steht in `public/daily-core.js`, Texte und Merktipps in `public/daily-i18n.js`.
+Um Mitternacht in Brüssel gibt es einen neuen Weg, weltweit denselben: montags 8 Schritte, sonntags 20. Nr. 1 ist der 27.12.2026. Schwierigkeit je Wochentag steht in `public/daily-core.js`, Texte und Merktipps in `public/daily-i18n.js`.
 
 Wertung: Zeit plus 3 Sekunden je Fehler und 10 Sekunden je Extra-Blick. Ein Eintrag in die Rangliste ist freiwillig.
 
 Einbetten, mit fester Sprache über `lang=de`, `fr` oder `en`:
 
 ```html
-<iframe src="https://ADRESSE/?lang=de" title="Amazing Maze"
+<iframe src="https://amazing-maze.benhartwig.workers.dev/?lang=de" title="Amazing Maze"
   allow="web-share; clipboard-write" width="100%" height="820" style="border:0"></iframe>
 ```
 

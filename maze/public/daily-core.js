@@ -1,7 +1,7 @@
 // Regeln des täglichen Rätsels, gemeinsam für Browser und Server.
 // Den Weg selbst kennt nur der Server: Sonst ließe er sich im Voraus ausrechnen.
 
-export const FIRST_DAY = "2026-12-28"; // Nr. 1, ein Montag
+export const FIRST_DAY = "2026-12-27";
 export const LOOK_PENALTY_MS = 10000;
 export const ERROR_PENALTY_MS = 3000;
 

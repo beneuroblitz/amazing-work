@@ -4,8 +4,8 @@ import { WEEK, addDays, dayInfo, dayKey, scoreMs, shareGrid, streak, weekOf, wee
 import { DAILY } from "../public/daily-i18n.js";
 
 test("Nummern zählen ab dem ersten Tag", () => {
-  assert.equal(dayInfo("2026-12-28").no, 1);
-  assert.equal(dayInfo("2027-12-28").no, 366);
+  assert.equal(dayInfo("2026-12-27").no, 1);
+  assert.equal(dayInfo("2027-12-27").no, 366);
 });
 
 test("Der Weg steht nicht im öffentlichen Code", async () => {
