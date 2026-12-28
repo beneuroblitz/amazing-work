@@ -21,15 +21,27 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--navy); outl
 .cell.wrong { animation: wrong .45s; }
 @keyframes wrong { 0%, 60% { fill: var(--hot); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } }
 .path { fill: none; stroke: var(--mint); stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; }
-.path.draw { stroke-dasharray: 1; animation: draw 1.3s ease-out both; }
+.path.draw { stroke-dasharray: 1; animation: draw 1.3s .35s ease-out both; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .piece1 { stroke: #fff; } .piece2 { stroke: #ffc9a8; }
 .joint { fill: var(--night); }
-.start, .token { fill: #fff; }
-.token { stroke: var(--mint); stroke-width: 10; }
+.dark .path { stroke: var(--light); }
+
+/* Der Blitz schlägt am Start ein, sein Funke wird zur Glühbirne geführt. */
+.board { overflow: visible; }
+.spark .halo { fill: var(--light); opacity: .28; transform-box: fill-box; transform-origin: center; animation: glow 1.4s ease-in-out infinite alternate; }
+.spark .core { fill: var(--light); }
+.spark .bolt { fill: var(--navy); }
+.strike { pointer-events: none; animation: strike .9s linear both; }
+.strike .flash { fill: var(--light); stroke: #fff; stroke-width: 4; stroke-linejoin: round; }
+.strike .hit { fill: none; stroke: var(--light); stroke-width: 8; transform-box: fill-box; transform-origin: center; animation: hit .9s ease-out both; }
+@keyframes glow { from { transform: scale(.85); } to { transform: scale(1.15); } }
+@keyframes strike { 0% { opacity: 0; } 8%, 45% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hit { from { transform: scale(.2); } to { transform: scale(1.6); } }
 .cell.lit { fill: var(--light); transition: fill .35s; }
 .won .path { stroke: var(--navy); }
-.won .start { fill: var(--navy); }
+.won .spark .core { fill: var(--navy); }
+.won .spark .bolt { fill: var(--light); }
 
 /* Glühbirne mit Blitz */
 .bulb .glass { fill: var(--night); stroke: #fff; stroke-width: 5; stroke-linejoin: round; transition: fill .3s; }
@@ -142,7 +154,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--navy); outl
   .stage .field, .stage section { height: auto; }
   .stage .field .board, .stage.results .field .board { height: auto; width: calc(var(--u) * 44); }
 }
-@media (prefers-reduced-motion: reduce) { .path.draw, .cell.wrong { animation-duration: .01s; } .cell.wrong { fill: var(--hot); } }
+@media (prefers-reduced-motion: reduce) { .path.draw, .cell.wrong { animation-duration: .01s; } .cell.wrong { fill: var(--hot); } .strike { display: none; } .spark .halo { animation: none; } }
 
 /* Tägliches Rätsel */
 .daily { align-items: center; justify-content: center; }
@@ -184,9 +196,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--navy); outl
 .levels { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
 .levels button { min-height: 46px; border: 2px solid var(--navy); border-radius: 12px; font-weight: 700; color: var(--navy); }
 .levels [aria-pressed=true] { background: var(--navy); color: #fff; }
-.wall { fill: #d9825b; }
-.mortar { fill: none; stroke: var(--night); stroke-width: 5; }
-.token.armed { fill: var(--light); stroke: #fff; }
 
 /* PIN der Spielleitung */
 .pin { display: grid; gap: 12px; justify-items: center; width: min(100%, 420px); font-size: 18px; }

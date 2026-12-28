@@ -1,7 +1,6 @@
 export const DAILY = {
   de: {
     play: "Heutiges Rätsel spielen", close: "Schließen", back: "Zurück zu neuroblitz.de",
-    wall1: "Heute mit einer Mauer. Spring darüber: Tippe doppelt auf die Mauer.", walls: "Heute mit {n} Mauern. Spring darüber: Tippe doppelt auf die Mauer.", wallHint: "Mauer: doppelt tippen zum Springen", wallKeys: "Mauer: Leertaste, dann Pfeiltaste",
     practice: "Üben ohne Wertung", levels: ["Leicht", "Mittel", "Schwer"], practiceNo: "Übung, {level}", more: "Noch eine Übung", toDaily: "Zum Tagesrätsel",
     remind: "Täglich erinnern (Kalender, 9 Uhr)", today: "Heute", yesterday: "Gestern", better: "Besser als {n} % der Spieler von heute", best: "Rekord: {n}",
     world: "Rangliste weltweit", place: "Platz {n} von {m}", empty: "Noch steht niemand auf der Liste.", score: "Wertung: {n}", rule: "Zeit plus 3 s je Fehler und 10 s je Extra-Blick",
@@ -11,7 +10,7 @@ export const DAILY = {
     level: ["Leicht", "Leicht", "Mittel", "Mittel", "Schwer", "Schwer", "Sehr schwer"],
     days: ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
     short: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
-    intro: "Merke dir den Weg zur Glühbirne und fahre ihn im Dunkeln nach.", start: "Weg zeigen", resume: "Weiterspielen",
+    intro: "Ein Blitz schlägt ein. Merke dir den Weg und führe den Funken im Dunkeln zur Glühbirne.", start: "Weg zeigen", resume: "Weiterspielen",
     memorise: "Merke dir den Weg", go: "Bring Licht ins Dunkel", peek: "Weg noch einmal ansehen",
     won: "Licht an!", time: "Zeit", errors: "Fehler", looks: "Extra-Blicke", streak1: "1 Tag in Folge", streak: "{n} Tage in Folge",
     share: "Ergebnis teilen", copied: "Kopiert, jetzt einfügen", tip: "Merktipp des Tages", next: "Das nächste Rätsel gibt es um Mitternacht (Brüsseler Zeit).",
@@ -28,7 +27,6 @@ export const DAILY = {
   },
   fr: {
     play: "Jouer au défi du jour", close: "Fermer", back: "Retour à neuroblitz.de",
-    wall1: "Aujourd’hui, il y a un mur. Pour sauter par-dessus, touche le mur deux fois.", walls: "Aujourd’hui, il y a {n} murs. Pour sauter par-dessus, touche le mur deux fois.", wallHint: "Mur : touche deux fois pour sauter", wallKeys: "Mur : espace, puis flèche",
     practice: "S’entraîner sans classement", levels: ["Facile", "Moyen", "Difficile"], practiceNo: "Entraînement, {level}", more: "Encore un entraînement", toDaily: "Vers le défi du jour",
     remind: "Rappel quotidien (agenda, 9 h)", today: "Aujourd’hui", yesterday: "Hier", better: "Mieux que {n} % des joueurs du jour", best: "Record : {n}",
     world: "Classement mondial", place: "Place {n} sur {m}", empty: "Personne n’est encore inscrit.", score: "Score : {n}", rule: "Temps plus 3 s par erreur et 10 s par coup d’œil en plus",
@@ -38,7 +36,7 @@ export const DAILY = {
     level: ["Facile", "Facile", "Moyen", "Moyen", "Difficile", "Difficile", "Très difficile"],
     days: ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
     short: ["lu", "ma", "me", "je", "ve", "sa", "di"],
-    intro: "Mémorise le chemin vers l’ampoule et retrace-le dans le noir.", start: "Voir le chemin", resume: "Continuer",
+    intro: "La foudre frappe. Mémorise le chemin et guide l’étincelle dans le noir jusqu’à l’ampoule.", start: "Voir le chemin", resume: "Continuer",
     memorise: "Mémorise le chemin", go: "Apporte la lumière", peek: "Revoir le chemin",
     won: "Lumière !", time: "Temps", errors: "Erreurs", looks: "Coups d’œil en plus", streak1: "1 jour de suite", streak: "{n} jours de suite",
     share: "Partager le résultat", copied: "Copié, tu peux coller", tip: "L’astuce du jour", next: "Le prochain défi arrive à minuit (heure de Bruxelles).",
@@ -55,7 +53,6 @@ export const DAILY = {
   },
   en: {
     play: "Play today’s puzzle", close: "Close", back: "Back to neuroblitz.de",
-    wall1: "One wall today. To jump over it, double-tap the wall.", walls: "{n} walls today. To jump over one, double-tap the wall.", wallHint: "Wall: double-tap to jump", wallKeys: "Wall: space bar, then arrow key",
     practice: "Practise without ranking", levels: ["Easy", "Medium", "Hard"], practiceNo: "Practice, {level}", more: "Another practice round", toDaily: "Go to the daily puzzle",
     remind: "Remind me daily (calendar, 9 am)", today: "Today", yesterday: "Yesterday", better: "Better than {n}% of today’s players", best: "Best: {n}",
     world: "World ranking", place: "Place {n} of {m}", empty: "Nobody is on the list yet.", score: "Score: {n}", rule: "Time plus 3 s per mistake and 10 s per extra look",
@@ -65,7 +62,7 @@ export const DAILY = {
     level: ["Easy", "Easy", "Medium", "Medium", "Hard", "Hard", "Very hard"],
     days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
     short: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
-    intro: "Memorise the path to the light bulb and trace it in the dark.", start: "Show the path", resume: "Continue",
+    intro: "Lightning strikes. Memorise the path and guide the spark through the dark to the light bulb.", start: "Show the path", resume: "Continue",
     memorise: "Memorise the path", go: "Bring light into the dark", peek: "Look at the path again",
     won: "Lights on!", time: "Time", errors: "Mistakes", looks: "Extra looks", streak1: "1 day in a row", streak: "{n} days in a row",
     share: "Share your result", copied: "Copied, now paste it", tip: "Memory tip of the day", next: "The next puzzle arrives at midnight, Brussels time.",

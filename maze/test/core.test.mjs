@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ROUNDS, cleanName, compareTrick, fairTime, isJump, isNeighbour, makeCode, makePath, nextStep, points, ranking, replay, wallsOf } from "../public/core.js";
-import { WEEK } from "../public/daily-core.js";
+import { ROUNDS, cleanName, compareTrick, fairTime, isNeighbour, makeCode, makePath, nextStep, points, ranking, replay } from "../public/core.js";
 import { dictionaries } from "../public/i18n.js";
 import { createRun } from "../public/board.js";
 
@@ -90,23 +89,4 @@ test("Zeit: Gerät darf nur wenig unter dem Server liegen", () => {
   assert.equal(fairTime(10, 2), 10);
   assert.equal(fairTime(10, 12), 10);
   assert.equal(fairTime(10, NaN), 10);
-});
-
-test("Weg mit Mauern: genau so viele Sprünge, keine Mauer wird betreten", () => {
-  for (const { n, steps, walls } of WEEK) {
-    for (let i = 0; i < 40; i += 1) {
-      const path = makePath(n, steps, Math.random, walls);
-      const blocked = wallsOf(n, path);
-      assert.equal(path.length, steps + 1);
-      assert.equal(new Set([...path, ...blocked]).size, path.length + walls);
-      assert.ok(path.slice(1).every((c, k) => isNeighbour(n, path[k], c) || isJump(n, path[k], c)));
-    }
-  }
-});
-
-test("Sprung zählt nur auf Wegen mit Mauern", () => {
-  const walls = [0, 1, 3, 4];
-  assert.deepEqual(replay(5, walls, [[1, 1], [2, 2], [3, 3], [4, 4]]), { p: 3, e: 1, misses: [1], ms: 4, done: true });
-  assert.equal(replay(5, [0, 1, 2], [[2, 1]]), null);
-  assert.equal(replay(5, [4, 3, 1], [[3, 1], [5, 2]]), null, "nicht über den Rand");
 });
