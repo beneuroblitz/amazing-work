@@ -1,0 +1,9 @@
+{
+  "name": "Amazing Maze",
+  "short_name": "Amazing Maze",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#a6dbc1",
+  "theme_color": "#a6dbc1",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}

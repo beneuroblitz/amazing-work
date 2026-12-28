@@ -1,5 +1,6 @@
 import { cleanCode, makeCode } from "../public/core.js";
 import { addDays, dayKey } from "../public/daily-core.js";
+import { reminder } from "./reminder.js";
 import { fail, json, random } from "./util.js";
 
 export { Daily } from "./daily.js";
@@ -49,6 +50,9 @@ async function api(request, env, url) {
 
   if (request.method === "GET" && parts[0] === "daily" && parts[1] === "country") {
     return json({ country: request.cf?.country || null });
+  }
+  if (request.method === "GET" && parts[0] === "daily" && parts[1] === "reminder.ics") {
+    return reminder(url.searchParams.get("lang"), url.origin);
   }
   if (request.method !== "POST") return fail("method", 405);
   const data = await body(request);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { WEEK, addDays, dayInfo, dayKey, scoreMs, shareGrid, streak, weekOf, weekday } from "../public/daily-core.js";
+import { WEEK, addDays, bestStreak, dayInfo, dayKey, scoreMs, shareGrid, streak, weekOf, weekday } from "../public/daily-core.js";
 import { DAILY } from "../public/daily-i18n.js";
 
 test("Nummern zählen ab dem ersten Tag", () => {
@@ -44,3 +44,11 @@ test("Alle Sprachen vollständig", () => {
     for (const id of ["tips", "days", "short", "level"]) assert.equal(DAILY[lang][id].length, 7);
   }
 });
+
+test("Schwieriger ab 29.12.2026, die schon gespeicherten Rätsel bleiben gültig", () => {
+  assert.equal(dayInfo("2026-12-28").steps, 8);
+  assert.equal(dayInfo("2026-12-27").steps, 20);
+  assert.equal(dayInfo("2026-12-29").steps, WEEK[1].steps);
+});
+
+test("Längste Serie", () => assert.equal(bestStreak({ "2027-01-01": 1, "2027-01-02": 1, "2027-01-05": 1 }), 2));

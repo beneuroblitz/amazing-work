@@ -33,6 +33,18 @@ export function isNeighbour(n, a, b) {
   return dx + dy === 1;
 }
 
+// Sprung geradeaus über genau ein Feld: Dort steht eine Mauer.
+export function isJump(n, a, b) {
+  const dx = Math.abs((a % n) - (b % n));
+  const dy = Math.abs(Math.floor(a / n) - Math.floor(b / n));
+  return (dx === 2 && dy === 0) || (dx === 0 && dy === 2);
+}
+
+// Die Mauern eines Weges ergeben sich aus seinen Sprüngen.
+export function wallsOf(n, path) {
+  return path.slice(1).flatMap((cell, i) => (isJump(n, path[i], cell) ? [(path[i] + cell) / 2] : []));
+}
+
 function neighbours(n, cell) {
   const x = cell % n;
   const list = [];
@@ -43,25 +55,47 @@ function neighbours(n, cell) {
   return list;
 }
 
-function countTurns(path) {
+function countTurns(n, path) {
+  const way = (i) => (path[i] - path[i - 1]) / (isJump(n, path[i - 1], path[i]) ? 2 : 1);
   let turns = 0;
   for (let i = 2; i < path.length; i += 1) {
-    if (path[i] - path[i - 1] !== path[i - 1] - path[i - 2]) turns += 1;
+    if (way(i) !== way(i - 1)) turns += 1;
   }
   return turns;
 }
 
+// Welche Schritte Sprünge sind: nie der erste oder letzte, nie zwei hintereinander.
+function pickJumps(steps, walls, rnd) {
+  const jumps = [];
+  while (jumps.length < walls) {
+    const i = 2 + Math.floor(rnd() * (steps - 2));
+    if (jumps.every((j) => Math.abs(i - j) > 1)) jumps.push(i);
+  }
+  return jumps;
+}
+
 // Zufälliger Weg über steps + 1 Felder, ohne ein Feld doppelt zu betreten.
-export function makePath(n, steps, rnd = Math.random) {
+// walls: So oft springt der Weg über eine Mauer.
+export function makePath(n, steps, rnd = Math.random, walls = 0) {
   const minTurns = Math.floor(steps * 0.45);
   for (;;) {
     const path = [Math.floor(rnd() * n * n)];
+    const blocked = [];
+    const jumps = pickJumps(steps, walls, rnd);
     while (path.length <= steps) {
-      const free = neighbours(n, path[path.length - 1]).filter((c) => !path.includes(c));
+      const at = path[path.length - 1];
+      const open = (c) => !path.includes(c) && !blocked.includes(c);
+      const jump = jumps.includes(path.length);
+      const free = neighbours(n, at).filter((c) => {
+        const far = 2 * c - at;
+        return open(c) && (!jump || (far >= 0 && far < n * n && isJump(n, at, far) && open(far)));
+      });
       if (!free.length) break;
-      path.push(free[Math.floor(rnd() * free.length)]);
+      const next = free[Math.floor(rnd() * free.length)];
+      if (jump) blocked.push(next);
+      path.push(jump ? 2 * next - at : next);
     }
-    if (path.length === steps + 1 && countTurns(path) >= minTurns) return path;
+    if (path.length === steps + 1 && countTurns(n, path) >= minTurns) return path;
   }
 }
 
@@ -122,6 +156,7 @@ export function roundStats(players, r) {
 // Prüft jeden Schritt; liefert null, wenn die Liste nicht stimmen kann.
 export function replay(n, path, taps) {
   if (!Array.isArray(taps) || taps.length > 2000) return null;
+  const jumps = wallsOf(n, path).length > 0;
   let p = 0;
   let e = 0;
   let last = 0;
@@ -129,7 +164,8 @@ export function replay(n, path, taps) {
   for (const tap of taps) {
     if (!Array.isArray(tap) || !Number.isInteger(tap[0]) || !Number.isFinite(tap[1]) || tap[1] < last) return null;
     [, last] = tap;
-    if (p === path.length - 1 || tap[0] < 0 || tap[0] >= n * n || !isNeighbour(n, path[p], tap[0])) return null;
+    if (p === path.length - 1 || tap[0] < 0 || tap[0] >= n * n) return null;
+    if (!isNeighbour(n, path[p], tap[0]) && !(jumps && isJump(n, path[p], tap[0]))) return null;
     if (tap[0] === path[p + 1]) p += 1;
     else {
       e += 1;

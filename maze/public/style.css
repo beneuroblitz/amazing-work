@@ -171,6 +171,23 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--navy); outl
 .daily .tip p { font-weight: 500; }
 .daily textarea { width: 100%; max-width: 420px; font: inherit; font-size: 16px; border: 2px solid var(--navy); border-radius: 14px; padding: 12px; }
 
+.daily .close { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); width: 48px; height: 48px;
+  display: grid; place-items: center; color: inherit; font-size: 34px; line-height: 1; text-decoration: none; border-radius: 12px; z-index: 1; }
+.daily .close:focus-visible, .daily a:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+.daily { position: relative; }
+.daily.game:not(.result) { padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
+.daily.game h1 { padding: 0 44px; }
+.full .daily.game:not(.result) { position: fixed; inset: 0; overflow: auto; overscroll-behavior: none; }
+.embed .main { display: grid; place-items: center; text-align: center; text-decoration: none; }
+.extras { width: 100%; max-width: 420px; display: grid; gap: 8px; justify-items: center; text-align: center; }
+.extras a { color: inherit; }
+.levels { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+.levels button { min-height: 46px; border: 2px solid var(--navy); border-radius: 12px; font-weight: 700; color: var(--navy); }
+.levels [aria-pressed=true] { background: var(--navy); color: #fff; }
+.wall { fill: #d9825b; }
+.mortar { fill: none; stroke: var(--night); stroke-width: 5; }
+.token.armed { fill: var(--light); stroke: #fff; }
+
 /* PIN der Spielleitung */
 .pin { display: grid; gap: 12px; justify-items: center; width: min(100%, 420px); font-size: 18px; }
 .pin input { width: 100%; min-height: 54px; border: 2px solid var(--navy); border-radius: 14px; background: #fff; padding: 8px 16px; text-align: center; }

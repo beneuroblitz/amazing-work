@@ -20,7 +20,7 @@ export class Daily extends DurableObject {
     let path = await this.ctx.storage.get("path");
     const info = dayInfo(key);
     if (!path) {
-      path = makePath(info.n, info.steps, random);
+      path = makePath(info.n, info.steps, random, info.walls);
       await this.ctx.storage.put("path", path);
       await this.ctx.storage.setAlarm(Date.parse(`${addDays(key, KEEP_DAYS + 1)}T00:00:00Z`));
     }
