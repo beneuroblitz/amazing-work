@@ -45,7 +45,7 @@
             mine: me && { ...me, rank: rank(me), total: all.length }, total: all.length,
           };
         };
-        const path = makePath(info.n, info.steps, Math.random, info.walls);
+        const path = makePath(info.n, info.steps);
         return {
           start: async () => ({ id: "demo", ...info, path }),
           again: async () => ({ looks: (looks += 1) }),

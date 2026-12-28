@@ -1,12 +1,11 @@
 import { PRACTICE, addDays, bestStreak, dayInfo, dayKey, scoreMs, shareGrid, streak, weekOf } from "./daily-core.js";
 import { DAILY } from "./daily-i18n.js";
-import { NAME_MAX, cleanName, isJump, isNeighbour, makePath, replay, wallsOf } from "./core.js";
+import { NAME_MAX, cleanName, makePath, replay } from "./core.js";
 import { LANGS, browserLang, formatNumber } from "./i18n.js";
 import { brand, bulbIcon, createBoard, createRun } from "./board.js";
 import { h } from "./dom.js";
 
 const KEEP_DAYS = 400;
-const DOUBLE_MS = 280;
 const SITE_URL = "https://www.neuroblitz.de";
 const PRIVACY_URL = "https://www.neuroblitz.de/de/dsvgo";
 const COUNTRIES = "AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW".split(" ");
@@ -33,15 +32,12 @@ export function mountDaily(root, { store, server, today = dayKey, lang, shareUrl
   let key = today();
   let game = null;
   let timers = [];
-  let waiting = null;
-  let armed = false;
   let alive = true;
 
   const text = (id, vars = {}) => DAILY[lang][id].replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? "");
   const pick = (id) => DAILY[lang][id];
   const secs = (ms) => text("sec", { n: formatNumber(ms / 1000, lang, 1) });
-  const stop = () => { timers.forEach(clearTimeout); timers = []; waiting = null; };
-  const touch = matchMedia("(pointer: coarse)").matches;
+  const stop = () => { timers.forEach(clearTimeout); timers = []; };
   const cross = (props) => h(props.href ? "a" : "button", { class: "close", ...props }, "×");
   const show = (cls, ...nodes) => {
     root.className = `phone daily ${cls}`;
@@ -76,8 +72,7 @@ export function mountDaily(root, { store, server, today = dayKey, lang, shareUrl
       h("div", { class: "today" },
         h("h2", {}, text("no", { n: p.no, day: pick("days")[p.day] })),
         h("p", {}, `${pick("level")[p.day]}, ${text("steps", { n: p.steps })}`),
-        h("p", {}, text("intro")),
-        p.walls > 0 && h("p", {}, h("strong", {}, p.walls === 1 ? text("wall1") : text("walls", { n: p.walls })))),
+        h("p", {}, text("intro"))),
       message && h("p", { class: "msg", role: "alert" }, message),
       button, week(), extras(), langs, brand());
   }
@@ -94,8 +89,8 @@ export function mountDaily(root, { store, server, today = dayKey, lang, shareUrl
 
   // Übung: entsteht im Browser, zählt weder für Serie noch Rangliste.
   function practise(level) {
-    const { n, steps, show: seconds, walls } = PRACTICE[level];
-    open({ practice: true, level, n, steps, show: seconds, path: makePath(n, steps, Math.random, walls), started: Date.now(), looks: 0, seen: 0, taps: [] });
+    const { n, steps, show: seconds } = PRACTICE[level];
+    open({ practice: true, level, n, steps, show: seconds, path: makePath(n, steps), started: Date.now(), looks: 0, seen: 0, taps: [] });
   }
 
   function practiceResult(p) {
@@ -160,11 +155,10 @@ export function mountDaily(root, { store, server, today = dayKey, lang, shareUrl
     Object.assign(run, { p: before.p, e: before.e });
     game = {
       p, run, live: false,
-      walls: wallsOf(p.n, p.path).length > 0,
       head: h("h1", { "aria-live": "polite" }), bar: h("i", {}), clock: h("strong", {}), errors: h("span", {}),
       peek: h("button", { type: "button", class: "quiet", onclick: peek }, text("peek")),
     };
-    game.board = createBoard(p.n, { onStep: tap, label: text("intro") });
+    game.board = createBoard(p.n, { onStep: step, label: text("intro") });
     look();
   }
 
@@ -181,7 +175,6 @@ export function mountDaily(root, { store, server, today = dayKey, lang, shareUrl
 
   async function peek() {
     if (!game?.live) return;
-    settle();
     game.live = false;
     if (game.p.practice) {
       game.p.looks += 1;
@@ -210,7 +203,7 @@ export function mountDaily(root, { store, server, today = dayKey, lang, shareUrl
       h("div", { class: "foot" }, clock, errors, button));
     button.hidden = true;
     clock.textContent = "";
-    errors.textContent = game.walls ? text(touch ? "wallHint" : "wallKeys") : "";
+    errors.textContent = "";
     board.showPath(p.path);
     bar.style.transition = "none";
     bar.style.transform = "scaleX(1)";
@@ -241,39 +234,9 @@ export function mountDaily(root, { store, server, today = dayKey, lang, shareUrl
     tick();
   }
 
-  // An Tagen mit Mauern kann ein Tippen der Anfang eines Doppeltippens sein.
-  // Ein falsches Feld zählt deshalb erst, wenn kein zweites Tippen folgt.
-  function tap(cell) {
-    if (!game?.live) return;
-    const { p, run } = game;
-    const at = p.path[run.p];
-    const again = waiting?.cell === cell;
-    if (again) {
-      clearTimeout(waiting.timer);
-      waiting = null;
-      const far = 2 * cell - at;
-      step(far >= 0 && far < p.n * p.n && isJump(p.n, at, far) && !p.path.slice(0, run.p).includes(far) ? far : cell);
-      return;
-    }
-    settle();
-    if (game.walls && isNeighbour(p.n, at, cell) && cell !== p.path[run.p + 1] && !p.path.slice(0, run.p).includes(cell)) {
-      waiting = { cell, timer: setTimeout(settle, DOUBLE_MS) };
-    } else step(cell);
-  }
-
-  function settle() {
-    if (!waiting) return;
-    clearTimeout(waiting.timer);
-    const { cell } = waiting;
-    waiting = null;
-    step(cell);
-  }
-
   function step(cell) {
     if (!game?.live) return;
     const { p, run, board } = game;
-    armed = false;
-    board.arm(false);
     const outcome = run.step(cell);
     if (!outcome) return;
     p.taps.push([cell, Math.max(Math.round(elapsed(p)), p.taps.at(-1)?.[1] || 0)]);
@@ -426,12 +389,6 @@ export function mountDaily(root, { store, server, today = dayKey, lang, shareUrl
   function onKey(event) {
     if (!game?.live) return;
     const { n, path } = game.p;
-    if (event.key === " " && game.walls && event.target.tagName !== "BUTTON") {
-      event.preventDefault();
-      armed = !armed;
-      game.board.arm(armed);
-      return;
-    }
     const at = path[game.run.p];
     const x = at % n;
     const target = {
@@ -440,11 +397,7 @@ export function mountDaily(root, { store, server, today = dayKey, lang, shareUrl
     }[event.key];
     if (target === undefined) return;
     event.preventDefault();
-    if (target < 0 || target >= n * n) return;
-    settle();
-    const far = 2 * target - at;
-    if (!armed) step(target);
-    else if (far >= 0 && far < n * n && isJump(n, at, far)) step(far);
+    if (target >= 0 && target < n * n) step(target);
   }
 
   // Nach Mitternacht erscheint beim Zurückkommen das neue Rätsel.

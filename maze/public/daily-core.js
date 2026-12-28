@@ -6,15 +6,14 @@ export const LOOK_PENALTY_MS = 10000;
 export const ERROR_PENALTY_MS = 3000;
 
 // Index 0 = Montag. n: Feldgröße, steps: Schritte, show: Sekunden zum Merken.
-// walls: Mauern, die übersprungen werden müssen.
 export const WEEK = [
-  { n: 6, steps: 12, show: 5, walls: 0 },
-  { n: 6, steps: 15, show: 6, walls: 0 },
-  { n: 6, steps: 18, show: 7, walls: 0 },
-  { n: 7, steps: 19, show: 7, walls: 1 },
-  { n: 7, steps: 21, show: 8, walls: 1 },
-  { n: 7, steps: 24, show: 9, walls: 2 },
-  { n: 8, steps: 28, show: 10, walls: 3 },
+  { n: 6, steps: 12, show: 5 },
+  { n: 6, steps: 15, show: 6 },
+  { n: 6, steps: 18, show: 7 },
+  { n: 7, steps: 19, show: 7 },
+  { n: 7, steps: 21, show: 8 },
+  { n: 7, steps: 24, show: 9 },
+  { n: 8, steps: 28, show: 10 },
 ];
 
 // Übung: leicht, mittel und schwer wie Montag, Donnerstag und Sonntag.
@@ -44,7 +43,7 @@ export const puzzleNo = (key) => dayNumber(key) - dayNumber(FIRST_DAY) + 1;
 
 export function dayInfo(key) {
   const day = weekday(key);
-  return { key, day, no: puzzleNo(key), walls: 0, ...(key < HARDER_FROM ? FIRST_WEEK : WEEK)[day] };
+  return { key, day, no: puzzleNo(key), ...(key < HARDER_FROM ? FIRST_WEEK : WEEK)[day] };
 }
 
 // Wertungszeit: Zeit plus Zuschläge für Fehler und erneute Blicke.

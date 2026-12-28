@@ -1,4 +1,4 @@
-import { isJump, isNeighbour, wallsOf } from "./core.js";
+import { isNeighbour } from "./core.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const U = 100;
@@ -44,27 +44,12 @@ export function createBoard(n, { onStep, label = "" } = {}) {
     root.append(rect);
     return rect;
   });
-  const walls = svg("g");
   const lines = svg("g");
   const marks = svg("g");
-  root.append(walls, lines, marks);
+  root.append(lines, marks);
 
   const centre = (cell) => [(cell % n) * U + U / 2, Math.floor(cell / n) * U + U / 2];
-  // Gerade von Feld zu Feld, im Bogen über Mauern.
-  const line = (path) => path.map((c, i) => {
-    const [x, y] = centre(c);
-    if (i === 0) return `M${x} ${y}`;
-    if (!isJump(n, path[i - 1], c)) return `L${x} ${y}`;
-    const [px, py] = centre(path[i - 1]);
-    return px === x ? `Q${x + U * .8} ${(py + y) / 2} ${x} ${y}` : `Q${(px + x) / 2} ${y - U * .8} ${x} ${y}`;
-  }).join("");
-  function showWalls(path) {
-    for (const cell of wallsOf(n, path)) {
-      const [x, y] = [(cell % n) * U, Math.floor(cell / n) * U];
-      walls.append(svg("rect", { x: x + 5, y: y + 5, width: U - 10, height: U - 10, rx: 10, class: "wall" }),
-        svg("path", { d: `M${x + 5} ${y + 35}h90M${x + 5} ${y + 65}h90M${x + 50} ${y + 5}v30M${x + 28} ${y + 35}v30M${x + 72} ${y + 35}v30M${x + 50} ${y + 65}v30`, class: "mortar" }));
-    }
-  }
+  const pts = (path) => path.map((c) => centre(c).join(",")).join(" ");
 
   function dot(cell, cls, r) {
     const [cx, cy] = centre(cell);
@@ -76,8 +61,24 @@ export function createBoard(n, { onStep, label = "" } = {}) {
     node.append(bulb(lit));
     marks.append(node);
   }
+  // Der Funke: Start des Weges und Spielfigur.
+  function spark(cell) {
+    const [x, y] = centre(cell);
+    const g = svg("g", { class: "spark", transform: `translate(${x} ${y})` });
+    g.append(svg("circle", { r: 42, class: "halo" }), svg("circle", { r: 29, class: "core" }), svg("path", { d: BOLT, class: "bolt", transform: "translate(0 10) scale(.95)" }));
+    marks.append(g);
+  }
+  // Einschlag von oben, nach unten hin schmaler.
+  function strike(cell) {
+    const [x, y] = centre(cell);
+    const top = -3 * U;
+    const knees = [[70, 0, 20], [8, .38, 16], [44, .42, 14], [-6, .72, 10], [22, .76, 8]].map(([dx, f, w]) => [x + dx, top + (y - top) * f, w]);
+    const edge = [...knees.map(([a, b, w]) => `${a - w} ${b}`), `${x} ${y}`, ...knees.reverse().map(([a, b, w]) => `${a + w} ${b}`)];
+    const g = svg("g", { class: "strike" });
+    g.append(svg("path", { d: `M${edge.join("L")}Z`, class: "flash" }), svg("circle", { cx: x, cy: y, r: 48, class: "hit" }));
+    marks.append(g);
+  }
   function clear() {
-    walls.replaceChildren();
     lines.replaceChildren();
     marks.replaceChildren();
     cells.forEach((c) => { c.classList.remove("wrong"); });
@@ -89,19 +90,19 @@ export function createBoard(n, { onStep, label = "" } = {}) {
     // Ganzer Weg, animiert vom Start zum Ziel.
     showPath(path, animate = true) {
       clear();
-      showWalls(path);
-      lines.append(svg("path", { d: line(path), class: `path${animate ? " draw" : ""}`, pathLength: 1 }));
-      dot(path[0], "start", 22);
+      lines.append(svg("polyline", { points: pts(path), class: `path${animate ? " draw" : ""}`, pathLength: 1 }));
+      spark(path[0]);
       goal(path[path.length - 1], true);
+      if (animate) strike(path[0]);
     },
     // Weg in Dreierstücken für den Merktrick.
     showPieces(path) {
       clear();
       for (let i = 0, k = 0; i < path.length - 1; i += 3, k += 1) {
-        lines.append(svg("path", { d: line(path.slice(i, i + 4)), class: `path piece${k % 3}` }));
+        lines.append(svg("polyline", { points: pts(path.slice(i, i + 4)), class: `path piece${k % 3}` }));
       }
       for (let i = 3; i < path.length - 1; i += 3) dot(path[i], "joint", 13);
-      dot(path[0], "start", 22);
+      spark(path[0]);
       goal(path[path.length - 1], true);
     },
     // Licht breitet sich von der Glühbirne aus. share: Anteil heller Felder, 0 bis 1.
@@ -115,15 +116,12 @@ export function createBoard(n, { onStep, label = "" } = {}) {
       });
       marks.querySelector(".bulb")?.classList.toggle("on", count > 0);
     },
-    // Der nächste Schritt wird ein Sprung (Leertaste).
-    arm(on) { marks.querySelector(".token")?.classList.toggle("armed", on); },
-    // Dunkel: nur Start, Ziel und der bisher gefundene Weg.
+    // Dunkel: nur Funke, Ziel und der bisher gefundene Weg.
     showTrail(path, p) {
       clear();
-      showWalls(path.slice(0, p + 1));
-      if (p > 0) lines.append(svg("path", { d: line(path.slice(0, p + 1)), class: "path" }));
+      if (p > 0) lines.append(svg("polyline", { points: pts(path.slice(0, p + 1)), class: "path" }));
       goal(path[path.length - 1], false);
-      dot(path[p], "token", 26);
+      spark(path[p]);
     },
     flashWrong(cell) {
       const rect = cells[cell];
@@ -172,12 +170,10 @@ export function createBoard(n, { onStep, label = "" } = {}) {
 // Spielzustand eines Handys in einer Runde.
 export function createRun(n, path) {
   const run = { p: 0, e: 0 };
-  const jumps = wallsOf(n, path).length > 0;
-  const reach = (cell) => isNeighbour(n, path[run.p], cell) || (jumps && isJump(n, path[run.p], cell));
   run.done = () => run.p === path.length - 1;
   // Liefert "ok", "wrong" oder null (Feld zählt nicht).
   run.step = (cell) => {
-    if (run.done() || !reach(cell)) return null;
+    if (run.done() || !isNeighbour(n, path[run.p], cell)) return null;
     if (path.slice(0, run.p + 1).includes(cell)) return null;
     if (cell === path[run.p + 1]) {
       run.p += 1;
