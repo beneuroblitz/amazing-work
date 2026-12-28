@@ -6,7 +6,23 @@ export const LOOK_PENALTY_MS = 10000;
 export const ERROR_PENALTY_MS = 3000;
 
 // Index 0 = Montag. n: Feldgröße, steps: Schritte, show: Sekunden zum Merken.
+// walls: Mauern, die übersprungen werden müssen.
 export const WEEK = [
+  { n: 6, steps: 12, show: 5, walls: 0 },
+  { n: 6, steps: 15, show: 6, walls: 0 },
+  { n: 6, steps: 18, show: 7, walls: 0 },
+  { n: 7, steps: 19, show: 7, walls: 1 },
+  { n: 7, steps: 21, show: 8, walls: 1 },
+  { n: 7, steps: 24, show: 9, walls: 2 },
+  { n: 8, steps: 28, show: 10, walls: 3 },
+];
+
+// Übung: leicht, mittel und schwer wie Montag, Donnerstag und Sonntag.
+export const PRACTICE = [WEEK[0], WEEK[3], WEEK[6]];
+
+// Die leichtere Fassung der ersten beiden Tage. Ihre Wege sind schon gespeichert.
+const HARDER_FROM = "2026-12-29";
+const FIRST_WEEK = [
   { n: 5, steps: 8, show: 5 },
   { n: 5, steps: 9, show: 5 },
   { n: 5, steps: 11, show: 6 },
@@ -28,7 +44,7 @@ export const puzzleNo = (key) => dayNumber(key) - dayNumber(FIRST_DAY) + 1;
 
 export function dayInfo(key) {
   const day = weekday(key);
-  return { key, day, no: puzzleNo(key), ...WEEK[day] };
+  return { key, day, no: puzzleNo(key), walls: 0, ...(key < HARDER_FROM ? FIRST_WEEK : WEEK)[day] };
 }
 
 // Wertungszeit: Zeit plus Zuschläge für Fehler und erneute Blicke.
@@ -44,6 +60,9 @@ export function streak(done, today) {
   }
   return count;
 }
+
+// Längste Serie unter allen gespeicherten Tagen.
+export const bestStreak = (done) => Math.max(0, ...Object.keys(done).map((key) => streak(done, key)));
 
 // Montag bis Sonntag der Woche, in der key liegt.
 export const weekOf = (key) => WEEK.map((_x, i) => addDays(key, i - weekday(key)));

@@ -1,10 +1,22 @@
-import { mountDaily } from "./daily.js";
+import { embedCard, mountDaily } from "./daily.js";
 import { api } from "./store.js";
 import { keep } from "./local.js";
 
 const saved = keep(() => localStorage, "amazing_daily_v2");
-mountDaily(document.getElementById("app"), {
-  lang: new URLSearchParams(location.search).get("lang"),
+const root = document.getElementById("app");
+const params = new URLSearchParams(location.search);
+const lang = params.get("lang");
+
+document.documentElement.classList.add("full");
+if (window.top !== window) {
+  // In einem fremden Rahmen vergisst Safari alles: nur eine Karte, gespielt wird im eigenen Fenster.
+  const link = new URLSearchParams({ ...(lang ? { lang } : {}), site: lang === "en" ? "en" : "de" });
+  embedCard(root, { lang, href: `/?${link}` });
+} else mountDaily(root, {
+  lang,
+  // Nur bekannte Seiten, nie eine Adresse aus dem Link.
+  site: ["de", "en"].find((x) => x === params.get("site")),
+  remindUrl: (l) => `/api/daily/reminder.ics?lang=${l}`,
   shareUrl: `${location.origin}/`,
   store: { load: () => saved.load() || {}, save: saved.save },
   server: {

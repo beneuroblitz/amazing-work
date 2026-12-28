@@ -1,5 +1,9 @@
 export const DAILY = {
   de: {
+    play: "Heutiges Rätsel spielen", close: "Schließen", back: "Zurück zu neuroblitz.de",
+    wall1: "Heute mit einer Mauer. Spring darüber: Tippe doppelt auf die Mauer.", walls: "Heute mit {n} Mauern. Spring darüber: Tippe doppelt auf die Mauer.", wallHint: "Mauer: doppelt tippen zum Springen", wallKeys: "Mauer: Leertaste, dann Pfeiltaste",
+    practice: "Üben ohne Wertung", levels: ["Leicht", "Mittel", "Schwer"], practiceNo: "Übung, {level}", more: "Noch eine Übung", toDaily: "Zum Tagesrätsel",
+    remind: "Täglich erinnern (Kalender, 9 Uhr)", today: "Heute", yesterday: "Gestern", better: "Besser als {n} % der Spieler von heute", best: "Rekord: {n}",
     world: "Rangliste weltweit", place: "Platz {n} von {m}", empty: "Noch steht niemand auf der Liste.", score: "Wertung: {n}", rule: "Zeit plus 3 s je Fehler und 10 s je Extra-Blick",
     nick: "Name für die Rangliste", country: "Land", noCountry: "Keine Angabe", sign: "In die Rangliste eintragen", unsign: "Meinen Eintrag entfernen",
     public: "Name und Land sind 30 Tage lang für alle sichtbar. Ein Spitzname genügt.", privacy: "Datenschutz", badName: "Bitte wähle einen anderen Namen.", offline: "Keine Verbindung. Bitte versuche es noch einmal.",
@@ -23,6 +27,10 @@ export const DAILY = {
     ],
   },
   fr: {
+    play: "Jouer au défi du jour", close: "Fermer", back: "Retour à neuroblitz.de",
+    wall1: "Aujourd’hui, il y a un mur. Pour sauter par-dessus, touche le mur deux fois.", walls: "Aujourd’hui, il y a {n} murs. Pour sauter par-dessus, touche le mur deux fois.", wallHint: "Mur : touche deux fois pour sauter", wallKeys: "Mur : espace, puis flèche",
+    practice: "S’entraîner sans classement", levels: ["Facile", "Moyen", "Difficile"], practiceNo: "Entraînement, {level}", more: "Encore un entraînement", toDaily: "Vers le défi du jour",
+    remind: "Rappel quotidien (agenda, 9 h)", today: "Aujourd’hui", yesterday: "Hier", better: "Mieux que {n} % des joueurs du jour", best: "Record : {n}",
     world: "Classement mondial", place: "Place {n} sur {m}", empty: "Personne n’est encore inscrit.", score: "Score : {n}", rule: "Temps plus 3 s par erreur et 10 s par coup d’œil en plus",
     nick: "Nom pour le classement", country: "Pays", noCountry: "Non précisé", sign: "S’inscrire au classement", unsign: "Retirer mon inscription",
     public: "Le nom et le pays sont visibles par tous pendant 30 jours. Un pseudo suffit.", privacy: "Confidentialité", badName: "Choisis un autre nom, s’il te plaît.", offline: "Pas de connexion. Essaie encore une fois.",
@@ -46,6 +54,10 @@ export const DAILY = {
     ],
   },
   en: {
+    play: "Play today’s puzzle", close: "Close", back: "Back to neuroblitz.de",
+    wall1: "One wall today. To jump over it, double-tap the wall.", walls: "{n} walls today. To jump over one, double-tap the wall.", wallHint: "Wall: double-tap to jump", wallKeys: "Wall: space bar, then arrow key",
+    practice: "Practise without ranking", levels: ["Easy", "Medium", "Hard"], practiceNo: "Practice, {level}", more: "Another practice round", toDaily: "Go to the daily puzzle",
+    remind: "Remind me daily (calendar, 9 am)", today: "Today", yesterday: "Yesterday", better: "Better than {n}% of today’s players", best: "Best: {n}",
     world: "World ranking", place: "Place {n} of {m}", empty: "Nobody is on the list yet.", score: "Score: {n}", rule: "Time plus 3 s per mistake and 10 s per extra look",
     nick: "Name for the ranking", country: "Country", noCountry: "Not stated", sign: "Join the ranking", unsign: "Remove my entry",
     public: "Name and country are visible to everyone for 30 days. A nickname is fine.", privacy: "Privacy", badName: "Please choose a different name.", offline: "No connection. Please try again.",
