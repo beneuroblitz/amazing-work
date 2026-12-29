@@ -1,5 +1,5 @@
 import { NAME_MAX, ROUNDS, cleanCode, cleanName, points } from "./core.js";
-import { LANGS, browserLang, formatNumber, translator } from "./i18n.js";
+import { PRIVACY_URL, LANGS, browserLang, formatNumber, translator } from "./i18n.js";
 import { brand, bulbIcon, createBoard, createRun } from "./board.js";
 import { h } from "./dom.js";
 
@@ -41,7 +41,7 @@ export function mountPlayer(root, { connect, code = "", name = "", lang = browse
     },
       h("label", { for: "code" }, t("code")), codeIn,
       h("label", { for: "name" }, t("name")), nameIn,
-      h("p", { class: "small" }, t("nameHint")),
+      h("p", { class: "small" }, t("nameHint"), " ", h("a", { href: PRIVACY_URL, target: "_blank", rel: "noopener" }, t("privacy"))),
       msg, button);
     const langs = h("nav", { class: "langs" }, LANGS.map((l) =>
       h("button", {

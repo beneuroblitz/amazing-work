@@ -106,6 +106,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--navy); outl
 .stage footer { display: flex; align-items: center; gap: 14px; padding: 12px 20px 16px; font-size: 16px; flex-wrap: wrap; }
 .stage .actions { margin-left: auto; }
 .quiet { min-height: 44px; padding: 8px 14px; border-radius: 10px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+a.quiet, .small a { color: inherit; }
 .lost { font-weight: 700; }
 .stage.message main { display: grid; grid-template-columns: 1fr; place-items: center; text-align: center; }
 .stage.message h1 { max-width: 22em; font-size: calc(var(--u) * 3.6); }
