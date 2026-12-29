@@ -1,13 +1,12 @@
 import { PRACTICE, addDays, bestStreak, dayInfo, dayKey, scoreMs, shareGrid, streak, weekOf } from "./daily-core.js";
 import { DAILY } from "./daily-i18n.js";
 import { NAME_MAX, cleanName, makePath, replay } from "./core.js";
-import { LANGS, browserLang, formatNumber } from "./i18n.js";
+import { LANGS, PRIVACY_URL, browserLang, formatNumber } from "./i18n.js";
 import { brand, bulbIcon, createBoard, createRun } from "./board.js";
 import { h } from "./dom.js";
 
 const KEEP_DAYS = 400;
 const SITE_URL = "https://www.neuroblitz.de";
-const PRIVACY_URL = "https://www.neuroblitz.de/de/dsvgo";
 const COUNTRIES = "AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW".split(" ");
 
 // Karte für die Einbettung auf der Website. Gespielt wird im eigenen Fenster:
@@ -74,11 +73,13 @@ export function mountDaily(root, { store, server, today = dayKey, lang, shareUrl
         h("p", {}, `${pick("level")[p.day]}, ${text("steps", { n: p.steps })}`),
         h("p", {}, text("intro"))),
       message && h("p", { class: "msg", role: "alert" }, message),
-      button, week(), extras(), langs, brand());
+      button, week(), extras(), langs, privacyLink(), brand());
   }
 
   // Zurück zur Website, wenn das Spiel von dort geöffnet wurde.
   const siteLink = () => site && cross({ href: `${SITE_URL}/${site}/amazing`, "aria-label": text("back"), title: text("back") });
+
+  const privacyLink = (cls = "quiet") => h("a", { class: cls, href: PRIVACY_URL, target: "_blank", rel: "noopener" }, text("privacy"));
 
   function extras() {
     return h("section", { class: "extras" },
@@ -352,7 +353,7 @@ export function mountDaily(root, { store, server, today = dayKey, lang, shareUrl
       h("label", { for: "country" }, text("country")), countryIn,
       msg,
       h("button", { type: "submit", class: "main" }, text("sign")),
-      h("p", { class: "small" }, text("public"), " ", h("a", { href: PRIVACY_URL, target: "_blank", rel: "noopener" }, text("privacy")))));
+      h("p", { class: "small" }, text("public"), " ", privacyLink(""))));
     return parts;
   }
 

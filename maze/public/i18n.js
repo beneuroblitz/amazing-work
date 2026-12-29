@@ -1,8 +1,9 @@
+export const PRIVACY_URL = "https://www.neuroblitz.de/de/dsvgo";
 export const LANGS = ["de", "fr", "en"];
 
 const T = {
   de: {
-    join: "Mitspielen", code: "Code", name: "Dein Name", nameHint: "So stehst du auf der Leinwand.",
+    join: "Mitspielen", code: "Code", name: "Dein Name", nameHint: "So stehst du auf der Leinwand.", privacy: "Datenschutz",
     joining: "Verbinde …", badCode: "Diesen Code gibt es gerade nicht.", needName: "Bitte gib einen Namen ein.",
     needCode: "Der Code hat vier Buchstaben.", offline: "Keine Verbindung. Bitte versuche es noch einmal.",
     removed: "Bitte wähle einen anderen Namen.", inGame: "Du bist dabei, {name}!",
@@ -33,7 +34,7 @@ const T = {
     confirmFinish: "Wirklich löschen?",
   },
   fr: {
-    join: "Participer", code: "Code", name: "Ton nom", nameHint: "Il s’affichera sur le grand écran.",
+    join: "Participer", code: "Code", name: "Ton nom", nameHint: "Il s’affichera sur le grand écran.", privacy: "Confidentialité",
     joining: "Connexion …", badCode: "Ce code n’existe pas en ce moment.", needName: "Indique un nom, s’il te plaît.",
     needCode: "Le code a quatre lettres.", offline: "Pas de connexion. Essaie encore une fois.",
     removed: "Choisis un autre nom, s’il te plaît.", inGame: "Tu participes, {name} !",
@@ -63,7 +64,7 @@ const T = {
     confirmFinish: "Vraiment effacer ?",
   },
   en: {
-    join: "Join", code: "Code", name: "Your name", nameHint: "This is how you appear on the big screen.",
+    join: "Join", code: "Code", name: "Your name", nameHint: "This is how you appear on the big screen.", privacy: "Privacy",
     joining: "Connecting …", badCode: "This code doesn’t exist right now.", needName: "Please enter a name.",
     needCode: "The code has four letters.", offline: "No connection. Please try again.",
     removed: "Please choose a different name.", inGame: "You’re in, {name}!",
